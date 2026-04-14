@@ -1,0 +1,3121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROSA POLO | Sistema de Préstamos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ========== ESTILOS (idénticos a los originales) ========== */
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap');
+    :root{
+      --p:#6C3FC5;--p2:#8B5CF6;--p3:#4C1D95;
+      --g:#059669;--w:#D97706;--r:#DC2626;--b:#2563EB;
+      --bg:#F0EDF8;--surface:#fff;--surface2:#F8F5FF;
+      --border:#E5DFF7;--text:#1E1B2E;--muted:#6B7280;
+      --sb-w:260px;--hdr-h:64px;
+      --sh:0 1px 3px rgba(108,63,197,.08),0 4px 16px rgba(108,63,197,.06);
+      --sh-lg:0 8px 32px rgba(108,63,197,.16);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'DM Sans',sans-serif}
+    body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    .login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--p3),var(--p),var(--p2));padding:16px}
+    .login-card{background:#fff;border-radius:20px;box-shadow:var(--sh-lg);width:100%;max-width:420px;padding:48px 40px;animation:fadeUp .4s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .login-logo{text-align:center;margin-bottom:36px}
+    .login-logo .ico-wrap{width:72px;height:72px;background:linear-gradient(135deg,var(--p),var(--p2));border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(108,63,197,.35)}
+    .login-logo .ico-wrap i{font-size:2rem;color:#fff}
+    .login-logo h1{font-size:1.8rem;font-weight:800;letter-spacing:-1px}
+    .login-logo p{color:var(--muted);font-size:.9rem;margin-top:4px}
+    .fld{margin-bottom:20px}
+    .fld label{display:block;font-weight:600;font-size:.83rem;margin-bottom:7px}
+    .fld input,.inp{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-size:.95rem;transition:.2s;background:#fff;color:var(--text)}
+    .fld input:focus,.inp:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 3px rgba(108,63,197,.12)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border:none;border-radius:10px;font-weight:600;font-size:.88rem;cursor:pointer;transition:.2s;white-space:nowrap;text-decoration:none}
+    .btn-primary{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 4px 12px rgba(108,63,197,.3)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(108,63,197,.4)}
+    .btn-success{background:linear-gradient(135deg,var(--g),#10B981);color:#fff}
+    .btn-success:hover{transform:translateY(-1px)}
+    .btn-danger{background:linear-gradient(135deg,var(--r),#EF4444);color:#fff}
+    .btn-warning{background:linear-gradient(135deg,var(--w),#F59E0B);color:#fff}
+    .btn-info{background:linear-gradient(135deg,var(--b),#3B82F6);color:#fff}
+    .btn-outline{background:transparent;border:2px solid var(--border);color:var(--muted)}
+    .btn-outline:hover{border-color:var(--p);color:var(--p);background:var(--surface2)}
+    .btn-ghost{background:transparent;color:var(--muted);padding:8px 12px}
+    .btn-ghost:hover{background:var(--surface2);color:var(--p)}
+    .btn-sm{padding:8px 16px;font-size:.82rem}
+    .btn-xs{padding:5px 10px;font-size:.78rem}
+    .btn-full{width:100%}
+    .app{display:none;min-height:100vh}
+    .sidebar{width:var(--sb-w);background:var(--text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:200;transition:transform .3s;display:flex;flex-direction:column}
+    .sb-head{padding:18px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+    .sb-logo{width:38px;height:38px;background:linear-gradient(135deg,var(--p),var(--p2));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .sb-logo i{color:#fff;font-size:1rem}
+    .sb-brand{color:#fff;font-weight:800;font-size:.95rem;line-height:1.2}
+    .sb-brand small{color:rgba(255,255,255,.45);font-weight:400;font-size:.72rem;display:block}
+    .sb-nav{list-style:none;padding:10px 8px;flex:1}
+    .sb-nav li{margin-bottom:2px}
+    .sb-nav a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:9px;color:rgba(255,255,255,.6);text-decoration:none;transition:.2s;font-size:.88rem;font-weight:500}
+    .sb-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+    .sb-nav a.active{background:rgba(139,92,246,.2);color:#fff;border-left:3px solid var(--p2)}
+    .sb-nav a i{width:18px;text-align:center;font-size:.95rem}
+    .sb-badge{margin-left:auto;background:var(--r);color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:10px;min-width:20px;text-align:center}
+    .sb-foot{padding:10px 8px;border-top:1px solid rgba(255,255,255,.08)}
+    .sb-user{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:9px}
+    .sb-ava{width:34px;height:34px;background:linear-gradient(135deg,var(--p),var(--p2));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.8rem;flex-shrink:0}
+    .sb-info{flex:1;min-width:0}
+    .sb-info .name{font-weight:600;font-size:.85rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sb-info .role{font-size:.72rem;color:rgba(255,255,255,.45)}
+    .hdr{height:var(--hdr-h);background:#fff;position:fixed;top:0;left:var(--sb-w);right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border);box-shadow:var(--sh)}
+    .hdr-l{display:flex;align-items:center;gap:14px}
+    .menu-tog{display:none;background:none;border:none;color:var(--p);font-size:1.3rem;cursor:pointer;padding:7px}
+    .pg-title{font-size:1.2rem;font-weight:700}
+    .hdr-r{display:flex;align-items:center;gap:10px}
+    .date-chip{background:var(--surface2);padding:6px 13px;border-radius:20px;font-size:.8rem;color:var(--muted);font-weight:500;border:1px solid var(--border)}
+    .notif-btn{position:relative;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:8px;border-radius:9px;transition:.2s}
+    .notif-btn:hover{background:var(--surface2);color:var(--p)}
+    .notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--r);border-radius:50%;border:2px solid #fff;display:none}
+    .main{margin-left:var(--sb-w);padding-top:var(--hdr-h);min-height:100vh}
+    .content{padding:24px;max-width:1400px}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150}
+    .module{display:none;animation:fadeIn .3s ease}
+    .module.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .mod-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+    .mod-hdr h2{font-size:1.35rem;font-weight:800}
+    .mod-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .card{background:#fff;border-radius:14px;box-shadow:var(--sh);border:1px solid var(--border);padding:20px;margin-bottom:18px}
+    .card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .card-title{font-weight:700;font-size:.95rem}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px;margin-bottom:22px}
+    .stat{background:#fff;border-radius:14px;padding:17px;border:1px solid var(--border);box-shadow:var(--sh);display:flex;justify-content:space-between;align-items:flex-start;transition:.2s}
+    .stat:hover{transform:translateY(-2px);box-shadow:var(--sh-lg)}
+    .stat-lbl{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+    .stat-val{font-size:1.5rem;font-weight:800;font-family:'DM Mono',monospace;line-height:1;word-break:break-word}
+    .stat-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+    .ico-p{background:rgba(108,63,197,.1);color:var(--p)}
+    .ico-g{background:rgba(5,150,105,.1);color:var(--g)}
+    .ico-w{background:rgba(217,119,6,.1);color:var(--w)}
+    .ico-r{background:rgba(220,38,38,.1);color:var(--r)}
+    .ico-b{background:rgba(37,99,235,.1);color:var(--b)}
+    .tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+    table{width:100%;border-collapse:collapse;min-width:580px;font-size:.86rem}
+    th{background:var(--surface2);color:var(--p);font-weight:700;padding:12px 13px;text-align:left;border-bottom:2px solid var(--border);font-size:.75rem;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+    td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:var(--surface2)}
+    .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:.73rem;font-weight:700;white-space:nowrap}
+    .bg-g{background:rgba(5,150,105,.1);color:var(--g)}
+    .bg-r{background:rgba(220,38,38,.1);color:var(--r)}
+    .bg-w{background:rgba(217,119,6,.1);color:var(--w)}
+    .bg-b{background:rgba(37,99,235,.1);color:var(--b)}
+    .bg-p{background:rgba(108,63,197,.1);color:var(--p)}
+    .bg-gray{background:rgba(107,114,128,.1);color:var(--muted)}
+    .gb{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600;margin:1px}
+    .gb-tarjeta{background:#DBEAFE;color:#1D4ED8}
+    .gb-letra{background:#FEF3C7;color:#92400E}
+    .gb-hipoteca{background:#F3E8FF;color:#6D28D9}
+    .gb-prendario{background:#E0E7FF;color:#3730A3}
+    .gb-personal{background:#D1FAE5;color:#065F46}
+    .tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:18px;gap:3px;flex-wrap:wrap}
+    .tab{padding:9px 16px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:600;font-size:.85rem;color:var(--muted);cursor:pointer;transition:.2s;border-radius:9px 9px 0 0}
+    .tab:hover{color:var(--p);background:var(--surface2)}
+    .tab.active{color:var(--p);border-bottom-color:var(--p);background:rgba(108,63,197,.04)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .frow.r3{grid-template-columns:1fr 1fr 1fr}
+    .frow.r1{grid-template-columns:1fr}
+    .fg{margin-bottom:14px}
+    .fg label{display:block;font-weight:600;font-size:.82rem;margin-bottom:6px}
+    .fg .inp,.fg select,.fg textarea{width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:9px;font-size:.88rem;transition:.2s;background:#fff;color:var(--text)}
+    .fg .inp:focus,.fg select:focus,.fg textarea:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 3px rgba(108,63,197,.1)}
+    .fg textarea{resize:vertical;min-height:76px}
+    .fnote{font-size:.75rem;color:var(--muted);margin-top:3px}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:14px}
+    .modal.open{display:flex}
+    .mbox{background:#fff;border-radius:18px;width:100%;max-width:680px;max-height:94vh;overflow-y:auto;box-shadow:var(--sh-lg);animation:fadeUp .3s ease}
+    .mbox.wide{max-width:860px}
+    .mhdr{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:1;border-radius:18px 18px 0 0}
+    .mhdr h2{font-size:1.1rem;font-weight:700}
+    .mclose{background:none;border:none;font-size:1.4rem;color:var(--muted);cursor:pointer;line-height:1;padding:4px 8px;border-radius:7px;transition:.2s}
+    .mclose:hover{background:var(--surface2);color:var(--r)}
+    .mbody{padding:22px}
+    .mfoot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;background:#FAFAFA;border-radius:0 0 18px 18px}
+    .gar-checks{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:7px}
+    .gar-ck{display:none}
+    .gar-lbl{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500;cursor:pointer;transition:.2s;color:var(--muted)}
+    .gar-lbl:hover{border-color:var(--p);color:var(--p)}
+    .gar-ck:checked+.gar-lbl{border-color:var(--p);background:rgba(108,63,197,.08);color:var(--p)}
+    .gar-det{border:1px solid var(--border);border-radius:9px;padding:14px;margin-bottom:10px;background:var(--surface2);display:none}
+    .gar-det.show{display:block}
+    .gar-det h5{font-size:.83rem;font-weight:700;color:var(--p);margin-bottom:10px}
+    .res-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:10px}
+    .res-box h4{font-size:.82rem;font-weight:700;color:var(--p);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+    .res-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:.86rem}
+    .res-row:last-child{border-bottom:none}
+    .res-row .rl{color:var(--muted);font-weight:500}
+    .res-row .rv{font-weight:700;font-family:'DM Mono',monospace}
+    .qprev{background:linear-gradient(135deg,rgba(108,63,197,.06),rgba(139,92,246,.06));border:1px solid rgba(108,63,197,.2);border-radius:10px;padding:14px;margin-top:10px;display:none}
+    .qprev h5{font-size:.78rem;font-weight:700;color:var(--p);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+    .qrow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:.84rem;border-bottom:1px dashed rgba(108,63,197,.15)}
+    .qrow:last-child{border-bottom:none}
+    .ql{color:var(--muted)}
+    .qv{font-weight:700;font-family:'DM Mono',monospace}
+    .qv.qi{color:var(--w)}
+    .qv.qc{color:var(--g)}
+    .qv.qt{color:var(--p);font-size:.95rem}
+    .abono-box{background:rgba(5,150,105,.05);border:1px solid rgba(5,150,105,.2);border-radius:10px;padding:14px;margin-bottom:14px;display:none}
+    .abono-box label{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--g)}
+    .abono-box input[type=checkbox]{width:17px;height:17px;accent-color:var(--g);cursor:pointer}
+    .abono-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(5,150,105,.15)}
+    .abono-detail.show{display:block}
+    .alert{padding:11px 15px;border-radius:9px;margin-bottom:14px;display:flex;align-items:flex-start;gap:9px;font-size:.86rem}
+    .al-r{background:rgba(220,38,38,.08);border-left:3px solid var(--r);color:var(--r)}
+    .al-g{background:rgba(5,150,105,.08);border-left:3px solid var(--g);color:var(--g)}
+    .al-w{background:rgba(217,119,6,.08);border-left:3px solid var(--w);color:var(--w)}
+    .al-b{background:rgba(37,99,235,.08);border-left:3px solid var(--b);color:var(--b)}
+    .al-p{background:rgba(108,63,197,.08);border-left:3px solid var(--p);color:var(--p)}
+    .search-bar{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+    .search-bar .inp{flex:1;min-width:200px}
+    .search-bar select{padding:10px 13px;border:2px solid var(--border);border-radius:9px;font-size:.88rem;background:#fff}
+    .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+    .empty{text-align:center;padding:44px 20px;color:var(--muted)}
+    .empty i{font-size:2.8rem;opacity:.25;margin-bottom:14px;display:block}
+    .sep{height:1px;background:var(--border);margin:14px 0}
+    .mono{font-family:'DM Mono',monospace}
+    .text-p{color:var(--p)}.text-g{color:var(--g)}.text-r{color:var(--r)}.text-w{color:var(--w)}.text-m{color:var(--muted);font-size:.82rem}
+    .fw7{font-weight:700}.mt8{margin-top:8px}.mb0{margin-bottom:0}
+    .tl-item{display:flex;gap:11px;margin-bottom:14px;position:relative}
+    .tl-item:not(:last-child)::after{content:'';position:absolute;left:14px;top:30px;bottom:-3px;width:2px;background:var(--border)}
+    .tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;font-weight:700;border:3px solid #fff;box-shadow:var(--sh)}
+    .tl-body{flex:1;min-width:0}
+    .tl-title{font-weight:600;font-size:.88rem}
+    .tl-desc{font-size:.78rem;color:var(--muted);margin-top:1px}
+    .tl-date{font-size:.73rem;color:var(--muted);margin-top:3px}
+    .audit-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+    .audit-item:last-child{border-bottom:none}
+    .audit-ico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0}
+    .audit-body{flex:1;min-width:0}
+    .audit-action{font-weight:600;font-size:.86rem}
+    .audit-detail{color:var(--muted);font-size:.79rem;margin-top:1px}
+    .audit-time{font-size:.73rem;color:var(--muted);white-space:nowrap;margin-left:auto}
+    .int-pend-box{background:linear-gradient(135deg,rgba(217,119,6,.08),rgba(245,158,11,.06));border:2px solid rgba(217,119,6,.3);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .int-pend-box .ipb-left{display:flex;align-items:center;gap:10px}
+    .int-pend-box .ipb-ico{width:36px;height:36px;background:rgba(217,119,6,.15);border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--w);font-size:1rem;flex-shrink:0}
+    .int-pend-box .ipb-label{font-size:.8rem;color:var(--w);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:block}
+    .int-pend-box .ipb-amount{font-size:1.25rem;font-weight:800;font-family:'DM Mono',monospace;color:var(--w)}
+    @media(max-width:1024px){
+      .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+      .hdr,.main{margin-left:0!important}.menu-tog{display:block}.overlay.open{display:block}
+    }
+    @media(max-width:768px){
+      .frow,.frow.r3{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}
+      .dash-grid{grid-template-columns:1fr}.mod-hdr{flex-direction:column;align-items:flex-start}
+      .mod-actions{width:100%}.content{padding:14px}.mbox{max-height:98vh;margin:3px}
+    }
+    @media(max-width:480px){
+      .stats-grid{grid-template-columns:1fr}.hdr-r .date-chip{display:none}
+      .mbody{padding:14px}.mfoot{padding:11px 14px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="ico-wrap"><i class="fas fa-hand-holding-usd"></i></div>
+      <h1>ROSA POLO</h1>
+      <p>Sistema de Gestión de Préstamos</p>
+    </div>
+    <form id="login-form">
+      <div class="fld"><label>Usuario</label><input type="text" id="u-user" placeholder="admi" autocomplete="username"></div>
+      <div class="fld"><label>Contraseña</label><input type="password" id="u-pass" placeholder="••••••" autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-primary btn-full" style="padding:14px;margin-top:4px"><i class="fas fa-sign-in-alt"></i> Ingresar</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:.78rem;color:var(--muted)">Usuario: <b>admi</b> &nbsp;|&nbsp; Contraseña: <b>12345</b></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo"><i class="fas fa-hand-holding-usd"></i></div>
+      <div class="sb-brand">ROSA POLO<small>Sistema Empresarial</small></div>
+    </div>
+    <ul class="sb-nav">
+      <li><a href="#" data-mod="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><a href="#" data-mod="clientes"><i class="fas fa-users"></i> Clientes <span class="sb-badge" id="cnt-cli">0</span></a></li>
+      <li><a href="#" data-mod="prestamos"><i class="fas fa-file-invoice-dollar"></i> Préstamos <span class="sb-badge" id="cnt-pre">0</span></a></li>
+      <li><a href="#" data-mod="garantias"><i class="fas fa-shield-alt"></i> Garantías</a></li>
+      <li><a href="#" data-mod="cobranzas"><i class="fas fa-cash-register"></i> Cobranzas <span class="sb-badge" id="cnt-cob">0</span></a></li>
+      <li><a href="#" data-mod="embargos"><i class="fas fa-gavel"></i> Embargos <span class="sb-badge" id="cnt-emb">0</span></a></li>
+      <li><a href="#" data-mod="reportes"><i class="fas fa-chart-bar"></i> Reportes</a></li>
+      <li><a href="#" data-mod="auditoria"><i class="fas fa-clipboard-list"></i> Auditoría</a></li>
+      <li><a href="#" data-mod="configuracion"><i class="fas fa-cog"></i> Configuración</a></li>
+    </ul>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-ava">RP</div>
+        <div class="sb-info"><div class="name">Rosa Polo</div><div class="role">Administradora</div></div>
+        <button class="btn btn-ghost" id="btn-logout" title="Salir" style="color:rgba(255,255,255,.35);padding:6px 8px"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <header class="hdr">
+    <div class="hdr-l">
+      <button class="menu-tog" id="menu-tog"><i class="fas fa-bars"></i></button>
+      <span class="pg-title" id="pg-title">Dashboard</span>
+    </div>
+    <div class="hdr-r">
+      <span class="date-chip" id="hdr-date"></span>
+      <button class="notif-btn" id="notif-btn"><i class="fas fa-bell"></i><span class="notif-dot" id="notif-dot"></span></button>
+    </div>
+  </header>
+
+  <main class="main"><div class="content">
+    <!-- DASHBOARD -->
+    <div class="module active" id="mod-dashboard">
+      <div class="mod-hdr">
+        <h2>Resumen General</h2>
+        <div class="mod-actions">
+          <button class="btn btn-info btn-sm" id="btn-excel"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+          <button class="btn btn-warning btn-sm" id="btn-import-excel"><i class="fas fa-upload"></i> Importar Excel</button>
+          <button class="btn btn-secondary btn-sm" id="btn-import-json"><i class="fas fa-file-import"></i> Importar JSON</button>
+          <button class="btn btn-success btn-sm" id="btn-capital"><i class="fas fa-coins"></i> Capital</button>
+          <button class="btn btn-primary btn-sm" id="btn-refresh"><i class="fas fa-sync"></i> Actualizar</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div><div class="stat-lbl">Capital Base</div><div class="stat-val mono" id="d-capital">$0</div></div><div class="stat-ico ico-p"><i class="fas fa-coins"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Capital en Calle</div><div class="stat-val mono" id="d-calle">$0</div></div><div class="stat-ico ico-b"><i class="fas fa-road"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Total Prestado</div><div class="stat-val mono" id="d-prestado">$0</div></div><div class="stat-ico ico-w"><i class="fas fa-hand-holding-usd"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Ganancias Cobradas</div><div class="stat-val mono" id="d-ganan">$0</div></div><div class="stat-ico ico-g"><i class="fas fa-chart-line"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Int. Pendientes Total</div><div class="stat-val mono" id="d-intpend">$0</div></div><div class="stat-ico ico-w"><i class="fas fa-exclamation-circle"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Créditos Activos</div><div class="stat-val mono" id="d-act">0</div></div><div class="stat-ico ico-g"><i class="fas fa-file-invoice"></i></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <input type="file" id="file-excel" accept=".xlsx, .xls, .csv" style="display:none">
+          <input type="file" id="file-json" accept=".json" style="display:none">
+          <div class="card-hdr"><span class="card-title">Garantías por Tipo</span></div>
+          <div style="height:270px;position:relative"><canvas id="chart-gar"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Vencimientos Próximos (7 días)</span></div>
+          <div class="tbl-wrap"><table id="tbl-venc"><thead><tr><th>Cliente</th><th>Vence</th><th>Monto</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-hdr"><span class="card-title">Alertas</span></div><div id="alertas"></div></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="module" id="mod-clientes">
+      <div class="mod-hdr">
+        <h2>Gestión de Clientes</h2>
+        <div class="mod-actions">
+          <button class="btn btn-primary btn-sm" id="btn-add-cli"><i class="fas fa-plus"></i> Nuevo Cliente</button>
+          <button class="btn btn-success btn-sm" id="btn-export-cli"><i class="fas fa-download"></i> PDF</button>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" class="inp" id="src-cli" placeholder="Buscar nombre o cédula...">
+        <select id="flt-cli"><option value="">Todos</option><option value="activo">Activos</option><option value="moroso">Morosos</option></select>
+      </div>
+      <div class="card mb0"><div class="tbl-wrap"><table id="tbl-clientes"><thead><tr><th>#</th><th>Cliente</th><th>Contacto</th><th>Créditos</th><th>Garantías</th><th>Saldo Pend.</th><th>Int. Pendientes</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- PRÉSTAMOS -->
+    <div class="module" id="mod-prestamos">
+      <div class="mod-hdr">
+        <h2>Gestión de Préstamos</h2>
+        <div class="mod-actions">
+          <button class="btn btn-primary btn-sm" id="btn-add-pre"><i class="fas fa-plus"></i> Nuevo Crédito</button>
+          <button class="btn btn-outline btn-sm" id="btn-simular"><i class="fas fa-calculator"></i> Simular</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div><div class="stat-lbl">Total Colocado</div><div class="stat-val mono" id="p-total">$0</div></div><div class="stat-ico ico-p"><i class="fas fa-hand-holding-usd"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Saldo Vigente</div><div class="stat-val mono" id="p-saldo">$0</div></div><div class="stat-ico ico-b"><i class="fas fa-wallet"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">En Mora</div><div class="stat-val mono" id="p-mora">$0</div></div><div class="stat-ico ico-r"><i class="fas fa-exclamation-circle"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Int. Promedio</div><div class="stat-val mono" id="p-prom">0%</div></div><div class="stat-ico ico-g"><i class="fas fa-percentage"></i></div></div>
+      </div>
+      <div class="tabs" id="tabs-prestamos">
+        <button class="tab active" data-tab="tp-todos">Todos</button>
+        <button class="tab" data-tab="tp-activos">Activos</button>
+        <button class="tab" data-tab="tp-mora">En Mora</button>
+        <button class="tab" data-tab="tp-pagados">Pagados</button>
+      </div>
+      <div class="tab-panel active card mb0" id="tp-todos"><div class="tbl-wrap"><table id="tbl-pre-todos"><thead><tr><th>#</th><th>Cliente</th><th>Monto</th><th>Garantías</th><th>Interés</th><th>Frecuencia</th><th>Meses</th><th>Saldo</th><th>Int. Pend.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tab-panel card mb0" id="tp-activos"><div class="tbl-wrap"><table id="tbl-pre-act"><thead><tr><th>#</th><th>Cliente</th><th>Monto</th><th>Garantías</th><th>Interés</th><th>Frecuencia</th><th>Meses</th><th>Saldo</th><th>Int. Pend.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tab-panel card mb0" id="tp-mora"><div class="tbl-wrap"><table id="tbl-pre-mora"><thead><tr><th>#</th><th>Cliente</th><th>Monto</th><th>Garantías</th><th>Interés</th><th>Frecuencia</th><th>Meses</th><th>Saldo</th><th>Int. Pend.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tab-panel card mb0" id="tp-pagados"><div class="tbl-wrap"><table id="tbl-pre-pag"><thead><tr><th>#</th><th>Cliente</th><th>Monto</th><th>Garantías</th><th>Interés</th><th>Frecuencia</th><th>Meses</th><th>Saldo</th><th>Int. Pend.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- GARANTÍAS -->
+    <div class="module" id="mod-garantias">
+      <div class="mod-hdr"><h2>Garantías Registradas</h2></div>
+      <div class="stats-grid">
+        <div class="stat"><div><div class="stat-lbl">Tarjeta Nómina</div><div class="stat-val" id="gs-tarjeta">0</div></div><div class="stat-ico ico-b"><i class="fas fa-credit-card"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Letra de Cambio</div><div class="stat-val" id="gs-letra">0</div></div><div class="stat-ico ico-w"><i class="fas fa-file-signature"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Hipoteca</div><div class="stat-val" id="gs-hipoteca">0</div></div><div class="stat-ico ico-p"><i class="fas fa-home"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Prendario</div><div class="stat-val" id="gs-prendario">0</div></div><div class="stat-ico ico-r"><i class="fas fa-car"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Personal</div><div class="stat-val" id="gs-personal">0</div></div><div class="stat-ico ico-g"><i class="fas fa-user-shield"></i></div></div>
+      </div>
+      <div class="card mb0"><div class="tbl-wrap"><table id="tbl-gars"><thead><tr><th>#Crédito</th><th>Cliente</th><th>Garantías</th><th>Detalles</th><th>Valor</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- COBRANZAS -->
+    <div class="module" id="mod-cobranzas">
+      <div class="mod-hdr">
+        <h2>Gestión de Cobranzas</h2>
+        <div class="mod-actions"><button class="btn btn-success btn-sm" id="btn-add-pago"><i class="fas fa-money-check-alt"></i> Registrar Pago</button></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div><div class="stat-lbl">Por Cobrar Hoy</div><div class="stat-val mono" id="c-hoy">$0</div></div><div class="stat-ico ico-p"><i class="fas fa-calendar-day"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Pagado Hoy</div><div class="stat-val mono" id="c-phoy">$0</div></div><div class="stat-ico ico-g"><i class="fas fa-check-circle"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Pendientes Total</div><div class="stat-val mono" id="c-pend">0</div></div><div class="stat-ico ico-w"><i class="fas fa-clock"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Cuotas en Mora</div><div class="stat-val mono" id="c-mora">0</div></div><div class="stat-ico ico-r"><i class="fas fa-exclamation-triangle"></i></div></div>
+      </div>
+      <div class="tabs" id="tabs-cobranzas">
+        <button class="tab active" data-tab="tc-pend">Pendientes</button>
+        <button class="tab" data-tab="tc-venc">Vencidas/Mora</button>
+        <button class="tab" data-tab="tc-hist">Historial</button>
+      </div>
+      <div class="tab-panel active card mb0" id="tc-pend"><div class="tbl-wrap"><table id="tbl-cob-pend"><thead><tr><th>Cliente</th><th>#Crédito</th><th>Próxima Cuota</th><th>Vencimiento</th><th>Total</th><th>Capital</th><th>Interés</th><th>Int.Pend.</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tab-panel card mb0" id="tc-venc"><div class="tbl-wrap"><table id="tbl-cob-venc"><thead><tr><th>Cliente</th><th>#Crédito</th><th>Cuota</th><th>Venció</th><th>Monto</th><th>Días Mora</th><th>Mora Extra</th><th>Int.Pend.</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tab-panel card mb0" id="tc-hist"><div class="tbl-wrap"><table id="tbl-cob-hist"><thead><tr><th>Cliente</th><th>#Crédito</th><th>Cuota</th><th>Pagó</th><th>Total</th><th>Capital</th><th>Intereses</th><th>Int.Pend.Quedó</th><th>Método</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- EMBARGOS -->
+    <div class="module" id="mod-embargos">
+      <div class="mod-hdr">
+        <h2>Gestión de Embargos</h2>
+        <div class="mod-actions"><button class="btn btn-primary btn-sm" id="btn-add-emb"><i class="fas fa-plus"></i> Nuevo Proceso</button></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div><div class="stat-lbl">Prejurídico</div><div class="stat-val" id="em-pre">0</div></div><div class="stat-ico ico-w"><i class="fas fa-phone"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Jurídico</div><div class="stat-val" id="em-jur">0</div></div><div class="stat-ico ico-r"><i class="fas fa-balance-scale"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Embargos Activos</div><div class="stat-val" id="em-act">0</div></div><div class="stat-ico ico-p"><i class="fas fa-gavel"></i></div></div>
+        <div class="stat"><div><div class="stat-lbl">Resueltos</div><div class="stat-val" id="em-res">0</div></div><div class="stat-ico ico-g"><i class="fas fa-check-double"></i></div></div>
+      </div>
+      <div class="card mb0"><div class="tbl-wrap"><table id="tbl-embs"><thead><tr><th>#</th><th>Cliente</th><th>Crédito</th><th>Etapa</th><th>Deuda</th><th>Inicio</th><th>Última Act.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- REPORTES -->
+    <div class="module" id="mod-reportes">
+      <div class="mod-hdr">
+        <h2>Reportes</h2>
+        <div class="mod-actions"><button class="btn btn-success btn-sm" id="btn-rep-pdf"><i class="fas fa-file-pdf"></i> Exportar PDF</button></div>
+      </div>
+      <div class="card">
+        <div class="frow r3">
+          <div class="fg"><label>Desde</label><input type="date" class="inp" id="rep-desde"></div>
+          <div class="fg"><label>Hasta</label><input type="date" class="inp" id="rep-hasta"></div>
+          <div class="fg"><label>Tipo</label>
+            <select class="inp" id="rep-tipo">
+              <option value="general">General</option>
+              <option value="cobros">Cobros</option>
+              <option value="mora">Cartera Mora</option>
+              <option value="cuotas">Listado de cuotas</option>
+              <option value="intereses">Intereses Pendientes</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-gen-rep"><i class="fas fa-search"></i> Generar</button>
+      </div>
+      <div id="rep-resultado"></div>
+    </div>
+
+    <!-- AUDITORÍA -->
+    <div class="module" id="mod-auditoria">
+      <div class="mod-hdr">
+        <h2>Auditoría del Sistema</h2>
+        <div class="mod-actions"><button class="btn btn-outline btn-sm" id="btn-clr-audit"><i class="fas fa-trash"></i> Limpiar</button></div>
+      </div>
+      <div class="card mb0"><div id="audit-log"></div></div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="module" id="mod-configuracion">
+      <div class="mod-hdr">
+        <h2>Configuración</h2>
+        <div class="mod-actions">
+          <button class="btn btn-success btn-sm" id="btn-save-cfg"><i class="fas fa-save"></i> Guardar</button>
+          <button class="btn btn-danger btn-sm" id="btn-reiniciar"><i class="fas fa-redo"></i> Reiniciar</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs-config">
+        <button class="tab active" data-tab="cfg-seg">Seguridad</button>
+        <button class="tab" data-tab="cfg-par">Parámetros</button>
+      </div>
+      <div class="tab-panel active" id="cfg-seg">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Cambiar Contraseña</span></div>
+          <div class="frow">
+            <div class="fg"><label>Nueva Contraseña</label><input type="password" class="inp" id="cfg-p1"></div>
+            <div class="fg"><label>Confirmar</label><input type="password" class="inp" id="cfg-p2"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-ch-pass"><i class="fas fa-key"></i> Cambiar</button>
+        </div>
+      </div>
+      <div class="tab-panel" id="cfg-par">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Parámetros Financieros</span></div>
+          <div class="frow r3">
+            <div class="fg"><label>Capital Base ($)</label><input type="number" class="inp" id="cfg-cap" value="0"></div>
+            <div class="fg"><label>Interés Mensual Defecto (%)</label><input type="number" class="inp" id="cfg-int" value="10" step="0.1"></div>
+            <div class="fg"><label>Días de Gracia</label><input type="number" class="inp" id="cfg-gracia" value="5"></div>
+          </div>
+          <div class="frow r3">
+            <div class="fg"><label>Monto Mínimo ($)</label><input type="number" class="inp" id="cfg-min" value="50000"></div>
+            <div class="fg"><label>Tasa Moratoria (%/mes)</label><input type="number" class="inp" id="cfg-mora" value="3" step="0.1"></div>
+            <div class="fg"><label>Frecuencia Defecto</label><select class="inp" id="cfg-frec"><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option><option value="semanal">Semanal</option><option value="diario">Diario</option></select></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></main>
+</div>
+
+<!-- MODALES -->
+<!-- Capital -->
+<div class="modal" id="m-capital">
+  <div class="mbox" style="max-width:400px">
+    <div class="mhdr"><h2><i class="fas fa-coins text-p"></i> Capital Inicial</h2><button class="mclose" data-m="m-capital">&times;</button></div>
+    <div class="mbody">
+      <p class="text-m" style="margin-bottom:14px">Define el capital base de operación del negocio.</p>
+      <div class="fg"><label>Capital Base ($)</label><input type="number" class="inp" id="cap-val" min="0" placeholder="Ej: 50000000"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-capital">Omitir</button>
+      <button class="btn btn-primary btn-sm" id="btn-sv-cap"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cliente -->
+<div class="modal" id="m-cliente">
+  <div class="mbox">
+    <div class="mhdr"><h2 id="m-cli-title">Nuevo Cliente</h2><button class="mclose" data-m="m-cliente">&times;</button></div>
+    <div class="mbody">
+      <form id="f-cliente" onsubmit="return false">
+        <input type="hidden" id="cli-id">
+        <div class="frow">
+          <div class="fg"><label>Nombre Completo *</label><input type="text" class="inp" id="cli-nombre" required></div>
+          <div class="fg"><label>Cédula *</label><input type="text" class="inp" id="cli-cedula" required></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Teléfono *</label><input type="tel" class="inp" id="cli-tel" required></div>
+          <div class="fg"><label>Email</label><input type="email" class="inp" id="cli-email"></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Dirección</label><input type="text" class="inp" id="cli-dir"></div>
+          <div class="fg"><label>Empresa/Empleador</label><input type="text" class="inp" id="cli-emp"></div>
+        </div>
+        <div class="fg"><label>Ingresos Mensuales ($)</label><input type="number" class="inp" id="cli-ing" min="0"></div>
+      </form>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-cliente">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-sv-cli"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cliente Rápido -->
+<div class="modal" id="m-cli-rap">
+  <div class="mbox" style="max-width:440px">
+    <div class="mhdr"><h2>Cliente Rápido</h2><button class="mclose" data-m="m-cli-rap">&times;</button></div>
+    <div class="mbody">
+      <div class="alert al-w"><i class="fas fa-info-circle"></i> Datos mínimos. Puede completar el perfil después.</div>
+      <div class="fg"><label>Nombre Completo *</label><input type="text" class="inp" id="cr-nom" required></div>
+      <div class="fg"><label>Cédula *</label><input type="text" class="inp" id="cr-ced" required></div>
+      <div class="fg"><label>Teléfono *</label><input type="tel" class="inp" id="cr-tel" required></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-cli-rap">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-sv-cr"><i class="fas fa-user-plus"></i> Crear y Usar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Préstamo -->
+<div class="modal" id="m-prestamo">
+  <div class="mbox wide">
+    <div class="mhdr"><h2>Nuevo Crédito</h2><button class="mclose" data-m="m-prestamo">&times;</button></div>
+    <div class="mbody">
+      <form id="f-prestamo" onsubmit="return false">
+        <div class="fg">
+          <label>Cliente *</label>
+          <div style="display:flex;gap:8px">
+            <div style="flex:1;position:relative">
+              <input type="text" class="inp" id="pre-cli-src" placeholder="Buscar cliente..." list="dl-clis" autocomplete="off">
+              <datalist id="dl-clis"></datalist>
+              <input type="hidden" id="pre-cli-id">
+            </div>
+            <button type="button" class="btn btn-success btn-sm" id="btn-cli-rap" title="Crear cliente rápido"><i class="fas fa-user-plus"></i></button>
+          </div>
+          <div id="pre-cli-info" class="text-m mt8"></div>
+        </div>
+        <div class="fg"><label>Tipo de Crédito *</label>
+          <select class="inp" id="pre-tipo">
+            <option value="rotativo">Rotativo (solo intereses, renovable)</option>
+            <option value="amortizable">Amortizable (plazo definido)</option>
+          </select>
+        </div>
+        <div id="div-amort" style="display:none">
+          <div class="frow">
+            <div class="fg"><label>Plazo (meses) *</label><input type="number" class="inp" id="pre-plazo" min="1" value="1"></div>
+            <div class="fg"><label>N° Cuotas *<br><small class="text-m">quincenal = meses × 2</small></label><input type="number" class="inp" id="pre-ncuotas" min="1"></div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Monto ($) *</label><input type="number" class="inp" id="pre-monto" required min="1" placeholder="0"></div>
+          <div class="fg"><label>Frecuencia *</label>
+            <select class="inp" id="pre-frec">
+              <option value="diario">Diario</option>
+              <option value="semanal">Semanal</option>
+              <option value="quincenal" selected>Quincenal</option>
+              <option value="mensual">Mensual</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Interés Mensual (%) *</label><input type="number" class="inp" id="pre-int" step="0.1" required placeholder="10"></div>
+          <div class="fg"><label>Fecha Inicio *</label><input type="date" class="inp" id="pre-fecha" required></div>
+        </div>
+        <div class="abono-box" id="abono-box">
+          <label>
+            <input type="checkbox" id="pre-tiene-abono">
+            <i class="fas fa-piggy-bank"></i> ¿El cliente abona a capital en cada 2ª quincena?
+          </label>
+          <div class="abono-detail" id="abono-detail">
+            <div class="fg" style="margin-bottom:6px">
+              <label>Monto de abono a capital ($)</label>
+              <input type="number" class="inp" id="pre-abono" min="0" step="1000" placeholder="Ej: 100000" value="0">
+              <div class="fnote">Se cobra en la 2ª quincena y reduce el saldo para el siguiente mes.</div>
+            </div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Garantías * (una o más)</label>
+          <div class="gar-checks">
+            <input type="checkbox" class="gar-ck" id="g-tarjeta" value="tarjeta">
+            <label class="gar-lbl" for="g-tarjeta"><i class="fas fa-credit-card"></i> Tarjeta Nómina</label>
+            <input type="checkbox" class="gar-ck" id="g-letra" value="letra">
+            <label class="gar-lbl" for="g-letra"><i class="fas fa-file-signature"></i> Letra de Cambio</label>
+            <input type="checkbox" class="gar-ck" id="g-hipoteca" value="hipoteca">
+            <label class="gar-lbl" for="g-hipoteca"><i class="fas fa-home"></i> Hipoteca</label>
+            <input type="checkbox" class="gar-ck" id="g-prendario" value="prendario">
+            <label class="gar-lbl" for="g-prendario"><i class="fas fa-car"></i> Prendario</label>
+            <input type="checkbox" class="gar-ck" id="g-personal" value="personal">
+            <label class="gar-lbl" for="g-personal"><i class="fas fa-user-shield"></i> Personal</label>
+          </div>
+          <div id="gar-fields">
+            <div class="gar-det" id="gd-tarjeta"><h5><i class="fas fa-credit-card"></i> Tarjeta Nómina</h5>
+              <div class="frow"><div class="fg"><label>N° Tarjeta *</label><input type="text" class="inp rq" data-g="tarjeta" id="gt-num"></div><div class="fg"><label>Banco *</label><input type="text" class="inp rq" data-g="tarjeta" id="gt-banco"></div></div>
+              <div class="frow"><div class="fg"><label>Contraseña</label><input type="password" class="inp" id="gt-pass"></div><div class="fg"><label>Tipo Cuenta</label><input type="text" class="inp" id="gt-tipo" placeholder="Ahorros/Corriente"></div></div>
+            </div>
+            <div class="gar-det" id="gd-letra"><h5><i class="fas fa-file-signature"></i> Letra de Cambio</h5>
+              <div class="frow"><div class="fg"><label>N° Letra</label><input type="text" class="inp" id="gl-num"></div><div class="fg"><label>Valor ($)</label><input type="number" class="inp" id="gl-val"></div></div>
+              <div class="fg"><label>Descripción *</label><input type="text" class="inp rq" data-g="letra" id="gl-desc" placeholder="Descripción del bien..."></div>
+            </div>
+            <div class="gar-det" id="gd-hipoteca"><h5><i class="fas fa-home"></i> Hipoteca</h5>
+              <div class="fg"><label>Dirección Propiedad *</label><input type="text" class="inp rq" data-g="hipoteca" id="gh-dir"></div>
+              <div class="frow"><div class="fg"><label>Matrícula Inmobiliaria</label><input type="text" class="inp" id="gh-mat"></div><div class="fg"><label>Avalúo ($)</label><input type="number" class="inp" id="gh-aval"></div></div>
+            </div>
+            <div class="gar-det" id="gd-prendario"><h5><i class="fas fa-car"></i> Prendario</h5>
+              <div class="fg"><label>Bien en Garantía *</label><input type="text" class="inp rq" data-g="prendario" id="gp-bien" placeholder="Ej: Toyota Corolla 2020"></div>
+              <div class="frow"><div class="fg"><label>Placa/Serial</label><input type="text" class="inp" id="gp-placa"></div><div class="fg"><label>Valor Estimado ($)</label><input type="number" class="inp" id="gp-val"></div></div>
+            </div>
+            <div class="gar-det" id="gd-personal"><h5><i class="fas fa-user-shield"></i> Personal</h5>
+              <div class="frow"><div class="fg"><label>Codeudor/Fiador *</label><input type="text" class="inp rq" data-g="personal" id="gpe-nom"></div><div class="fg"><label>Cédula Fiador *</label><input type="text" class="inp rq" data-g="personal" id="gpe-ced"></div></div>
+              <div class="fg"><label>Teléfono Fiador</label><input type="tel" class="inp" id="gpe-tel"></div>
+            </div>
+          </div>
+        </div>
+        <div class="fg"><label>Notas</label><textarea class="inp" id="pre-notas" rows="2" placeholder="Observaciones..."></textarea></div>
+        <div class="res-box" id="pre-resumen">
+          <h4><i class="fas fa-calculator"></i> Resumen del Crédito</h4>
+          <div class="res-row"><span class="rl">Tipo</span><span class="rv" id="res-tipo">Rotativo</span></div>
+          <div class="res-row"><span class="rl">Cuota del período</span><span class="rv" id="res-cuota">$0</span></div>
+          <div class="res-row"><span class="rl">Total capital + intereses</span><span class="rv" id="res-total">$0</span></div>
+          <div class="res-row"><span class="rl">Número de cuotas</span><span class="rv" id="res-ncuotas">—</span></div>
+          <div class="qprev" id="qprev">
+            <h5><i class="fas fa-calendar-alt"></i> Detalle quincenal — Mes 1</h5>
+            <div class="qrow"><span class="ql">1ª quincena (solo interés)</span><span class="qv qi" id="qp-1">$0</span></div>
+            <div class="qrow"><span class="ql">2ª quincena — Interés</span><span class="qv qi" id="qp-2i">$0</span></div>
+            <div class="qrow" id="qp-abono-row" style="display:none"><span class="ql">2ª quincena — Abono capital</span><span class="qv qc" id="qp-2c">$0</span></div>
+            <div class="qrow" style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(108,63,197,.2)">
+              <span class="ql fw7">Total 2ª quincena</span><span class="qv qt" id="qp-2t">$0</span>
+            </div>
+            <div class="qrow"><span class="ql">Saldo capital → mes 2</span><span class="qv" style="color:var(--b);font-family:'DM Mono',monospace;font-weight:700" id="qp-saldo">$0</span></div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-prestamo">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-sv-pre"><i class="fas fa-check"></i> Crear Crédito</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pago -->
+<div class="modal" id="m-pago">
+  <div class="mbox">
+    <div class="mhdr"><h2>Registrar Pago</h2><button class="mclose" data-m="m-pago">&times;</button></div>
+    <div class="mbody">
+      <form id="f-pago" onsubmit="return false">
+        <input type="hidden" id="pago-pid">
+        <div class="frow">
+          <div class="fg"><label>Cliente</label><input type="text" class="inp" id="pago-cli" readonly style="background:#f8f5ff"></div>
+          <div class="fg"><label>Crédito</label><input type="text" class="inp" id="pago-num" readonly style="background:#f8f5ff"></div>
+        </div>
+        <div style="background:#f0edf8;border-radius:9px;padding:14px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span class="text-m">Saldo Capital</span><span class="fw7 mono" id="pb-saldo">$0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span class="text-m">Monto a pagar</span>
+            <span style="font-weight:800;font-size:1.2rem;color:var(--p);font-family:'DM Mono',monospace" id="pb-monto">$0</span>
+          </div>
+          <div class="text-m" id="pb-det" style="margin-top:6px"></div>
+        </div>
+        <div class="int-pend-box" id="pb-intpend-box" style="display:none">
+          <div class="ipb-left">
+            <div class="ipb-ico"><i class="fas fa-exclamation-circle"></i></div>
+            <div>
+              <span class="ipb-label">Intereses Pendientes Acumulados</span>
+              <span class="ipb-amount" id="pb-intpend-val">$0</span>
+            </div>
+          </div>
+          <div style="font-size:.78rem;color:var(--w);text-align:right">NO se cobran automáticamente</div>
+        </div>
+        <div class="fg">
+          <label>Opción de pago</label>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="cuota" id="tp-cuota" checked> Pagar cuota
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="abono" id="tp-abono"> Abono extra
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="cancelar" id="tp-cancelar"> Cancelar crédito
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="vencidas" id="tp-vencidas"> Pagar todas las vencidas
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="personalizado" id="tp-personalizado"> Personalizado
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="intpendientes" id="tp-intpendientes"> Solo int. pendientes
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 13px;border-radius:20px;border:2px solid var(--border);font-size:.83rem;font-weight:500">
+              <input type="radio" name="tp" value="sumar_int_capital" id="tp-sumarint"> Sumar int. pendientes al capital
+            </label>
+          </div>
+        </div>
+        <div id="div-abono-extra" style="display:none;margin-bottom:14px">
+          <div class="fg"><label>Monto adicional a capital ($)</label><input type="number" class="inp" id="pago-extra" min="0" step="1000" placeholder="Ej: 50000"></div>
+        </div>
+        <div id="div-personalizado" style="display:none;margin-bottom:14px">
+          <div class="alert al-w"><i class="fas fa-info-circle"></i> Si no paga todos los intereses del período, la diferencia se acumulará como <b>Intereses Pendientes</b>.</div>
+          <div class="frow">
+            <div class="fg"><label>Intereses a pagar ($)</label><input type="number" class="inp" id="pago-int" min="0" step="1000" placeholder="0"></div>
+            <div class="fg"><label>Capital a pagar ($)</label><input type="number" class="inp" id="pago-cap" min="0" step="1000" placeholder="0"></div>
+          </div>
+          <div class="fnote">Interés período + pendientes: <span id="pago-max-int">$0</span> | Capital disponible: <span id="pago-max-cap">$0</span></div>
+        </div>
+        <div id="div-intpendientes" style="display:none;margin-bottom:14px">
+          <div class="alert al-p"><i class="fas fa-info-circle"></i> Pagará únicamente los intereses pendientes acumulados.</div>
+          <div class="fg"><label>Monto intereses pendientes a pagar ($)</label><input type="number" class="inp" id="pago-intpend-monto" min="0" step="1000" placeholder="0"></div>
+          <div class="fnote">Máximo: <span id="pago-max-intpend">$0</span></div>
+        </div>
+        <div id="div-sumar-int" style="display:none;margin-bottom:14px">
+          <div class="alert al-b"><i class="fas fa-info-circle"></i> Se sumarán los intereses pendientes al capital actual. El saldo aumentará y se recalcularán las cuotas pendientes.</div>
+          <div class="fg"><label>Confirmar operación</label>
+            <input type="checkbox" id="chk-sumar-confirm"> <label for="chk-sumar-confirm" style="display:inline">Entiendo que el capital aumentará y se generarán nuevos intereses sobre el total.</label>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Fecha *</label><input type="date" class="inp" id="pago-fecha" required></div>
+          <div class="fg"><label>Método</label><select class="inp" id="pago-met"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+        </div>
+        <div class="fg"><label>Referencia</label><input type="text" class="inp" id="pago-ref" placeholder="N° transacción (opcional)"></div>
+      </form>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-pago">Cancelar</button>
+      <button class="btn btn-success btn-sm" id="btn-conf-pago"><i class="fas fa-check"></i> Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Embargo -->
+<div class="modal" id="m-embargo">
+  <div class="mbox wide">
+    <div class="mhdr"><h2 id="m-emb-title">Proceso Jurídico</h2><button class="mclose" data-m="m-embargo">&times;</button></div>
+    <div class="mbody">
+      <div class="alert al-w" style="margin-bottom:14px"><i class="fas fa-info-circle"></i> <div><b>Proceso Colombia:</b> Prejurídico → Demanda → Mandamiento → Notificación → Embargo → Secuestro → Remate</div></div>
+      <form id="f-embargo" onsubmit="return false">
+        <input type="hidden" id="emb-id">
+        <div class="fg"><label>Cliente *</label>
+          <input type="text" class="inp" id="emb-cli-src" placeholder="Buscar cliente..." list="dl-clis-emb" autocomplete="off">
+          <datalist id="dl-clis-emb"></datalist>
+          <input type="hidden" id="emb-cli-id">
+        </div>
+        <div class="fg"><label>Crédito *</label><select class="inp" id="emb-pre"><option value="">Primero seleccione cliente</option></select></div>
+        <div class="frow">
+          <div class="fg"><label>Etapa *</label>
+            <select class="inp" id="emb-etapa">
+              <option value="prejuridico">1. Prejurídico</option>
+              <option value="demanda">2. Demanda ejecutiva</option>
+              <option value="mandamiento">3. Auto de mandamiento</option>
+              <option value="notificacion">4. Notificación al deudor</option>
+              <option value="embargo">5. Embargo decretado</option>
+              <option value="secuestro">6. Secuestro de bienes</option>
+              <option value="remate">7. Remate / Liquidación</option>
+              <option value="resuelto">✓ Resuelto</option>
+              <option value="cancelado">✗ Cancelado</option>
+            </select>
+          </div>
+          <div class="fg"><label>Fecha Inicio *</label><input type="date" class="inp" id="emb-fecha"></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Abogado</label><input type="text" class="inp" id="emb-abog"></div>
+          <div class="fg"><label>Juzgado</label><input type="text" class="inp" id="emb-juzg"></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>N° Radicado</label><input type="text" class="inp" id="emb-rad"></div>
+          <div class="fg"><label>Deuda Total ($)</label><input type="number" class="inp" id="emb-deuda"></div>
+        </div>
+        <div class="fg"><label>Novedad / Actualización</label><textarea class="inp" id="emb-nov" rows="2"></textarea></div>
+        <div class="fg"><label>Observaciones</label><textarea class="inp" id="emb-obs" rows="2"></textarea></div>
+        <div id="emb-hist-wrap" style="display:none">
+          <div class="sep"></div>
+          <h4 style="font-weight:700;margin-bottom:10px"><i class="fas fa-history"></i> Historial</h4>
+          <div class="timeline" id="emb-tl"></div>
+        </div>
+      </form>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-embargo">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-sv-emb"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detalle Crédito/Cliente -->
+<div class="modal" id="m-detalle">
+  <div class="mbox wide">
+    <div class="mhdr"><h2 id="m-det-title">Detalle</h2><button class="mclose" data-m="m-detalle">&times;</button></div>
+    <div class="mbody" id="m-det-body"></div>
+    <div class="mfoot">
+      <button class="btn btn-success btn-sm" id="btn-det-pdf"><i class="fas fa-file-pdf"></i> PDF</button>
+      <button class="btn btn-outline btn-sm" data-m="m-detalle">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reiniciar -->
+<div class="modal" id="m-reiniciar">
+  <div class="mbox" style="max-width:420px">
+    <div class="mhdr"><h2><i class="fas fa-exclamation-triangle text-r"></i> Reiniciar</h2><button class="mclose" data-m="m-reiniciar">&times;</button></div>
+    <div class="mbody">
+      <div class="alert al-r"><i class="fas fa-skull"></i> <b>¡PELIGRO!</b> Se borrarán TODOS los datos.</div>
+      <div class="fg"><label>Escriba "REINICIAR" para confirmar</label><input type="text" class="inp" id="r-confirm" placeholder="REINICIAR"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:.88rem">
+        <input type="checkbox" id="r-backup"> Descargar respaldo JSON antes de borrar
+      </label>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-reiniciar">Cancelar</button>
+      <button class="btn btn-danger btn-sm" id="btn-do-reiniciar" disabled><i class="fas fa-bomb"></i> Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Préstamo -->
+<div class="modal" id="m-editprestamo">
+  <div class="mbox wide">
+    <div class="mhdr"><h2><i class="fas fa-edit"></i> Editar Crédito</h2><button class="mclose" data-m="m-editprestamo">&times;</button></div>
+    <div class="mbody">
+      <form id="f-editpre" onsubmit="return false">
+        <input type="hidden" id="edit-pid">
+        <div class="alert al-w" id="edit-warning" style="display:none">⚠️ Este crédito ya tiene pagos registrados. Editar recalculará las cuotas pendientes.</div>
+        <div class="fg"><label>Monto Total ($)</label><input type="number" class="inp" id="edit-monto" required></div>
+        <div class="frow">
+          <div class="fg"><label>Interés Mensual (%)</label><input type="number" class="inp" id="edit-int" step="0.1"></div>
+          <div class="fg"><label>Frecuencia</label><select class="inp" id="edit-frec"><option value="diario">Diario</option><option value="semanal">Semanal</option><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option></select></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>Plazo (meses, solo amortizable)</label><input type="number" class="inp" id="edit-plazo" min="0" step="1"></div>
+          <div class="fg"><label>Abono capital (2ª quincena)</label><input type="number" class="inp" id="edit-abono" min="0"></div>
+        </div>
+      </form>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-editprestamo">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-sv-editpre"><i class="fas fa-save"></i> Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Desembolso Extra -->
+<div class="modal" id="m-desembolso">
+  <div class="mbox">
+    <div class="mhdr"><h2><i class="fas fa-plus-circle"></i> Desembolso Extra</h2><button class="mclose" data-m="m-desembolso">&times;</button></div>
+    <div class="mbody">
+      <div id="des-cred-info"></div>
+      <div class="fg"><label>Monto adicional a agregar ($)</label><input type="number" class="inp" id="des-monto" min="1000" step="1000"></div>
+      <div class="fg"><label>Concepto</label><textarea class="inp" id="des-concepto" rows="2" placeholder="Ej: Nuevo desembolso de capital"></textarea></div>
+      <div class="fg"><label>Fecha del desembolso *</label><input type="date" class="inp" id="des-fecha" required></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-desembolso">Cancelar</button>
+      <button class="btn btn-warning btn-sm" id="btn-conf-des"><i class="fas fa-plus"></i> Agregar y Recalcular</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Pago -->
+<div class="modal" id="m-editpago">
+  <div class="mbox wide">
+    <div class="mhdr"><h2><i class="fas fa-edit"></i> Editar Pago</h2><button class="mclose" data-m="m-editpago">&times;</button></div>
+    <div class="mbody">
+      <input type="hidden" id="edit-pay-id">
+      <div class="frow">
+        <div class="fg"><label>Monto Total ($)</label><input type="number" class="inp" id="edit-pay-monto" step="1000"></div>
+        <div class="fg"><label>Capital ($)</label><input type="number" class="inp" id="edit-pay-capital" step="1000"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Intereses ($)</label><input type="number" class="inp" id="edit-pay-interes" step="1000"></div>
+        <div class="fg"><label>Fecha Pago</label><input type="date" class="inp" id="edit-pay-fecha"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Método</label><select class="inp" id="edit-pay-metodo"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+        <div class="fg"><label>Referencia</label><input type="text" class="inp" id="edit-pay-ref"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-editpago">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-save-editpay">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Cuota -->
+<div class="modal" id="m-editcuota">
+  <div class="mbox wide">
+    <div class="mhdr"><h2><i class="fas fa-edit"></i> Editar Cuota</h2><button class="mclose" data-m="m-editcuota">&times;</button></div>
+    <div class="mbody">
+      <input type="hidden" id="edit-cuota-pid">
+      <input type="hidden" id="edit-cuota-num">
+      <div class="fg"><label>Fecha de vencimiento</label><input type="date" class="inp" id="edit-cuota-fecha"></div>
+      <div class="frow">
+        <div class="fg"><label>Capital ($)</label><input type="number" class="inp" id="edit-cuota-cap" step="1000"></div>
+        <div class="fg"><label>Interés ($)</label><input type="number" class="inp" id="edit-cuota-int" step="1000"></div>
+      </div>
+      <div class="fg"><label>Total ($)</label><input type="number" class="inp" id="edit-cuota-total" step="1000" readonly style="background:#f8f5ff"></div>
+      <div class="alert al-w">⚠️ Cambiar estos valores afectará el saldo del préstamo. Úselo con cuidado.</div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" data-m="m-editcuota">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-save-editcuota">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+// ==================== ROSA POLO — SISTEMA COMPLETO CORREGIDO ====================
+if (typeof Swal === 'undefined') {
+  window.Swal = {
+    fire: (options) => {
+      if (typeof options === 'string') { alert(options); }
+      else {
+        let msg = options.title || '';
+        if (options.html) msg += '\n' + options.html.replace(/<[^>]*>/g, '');
+        if (options.text) msg += '\n' + options.text;
+        alert(msg);
+      }
+      return Promise.resolve({ isConfirmed: true, isDenied: false, isDismissed: false });
+    }
+  };
+}
+
+const DB = 'rosaPolo_v10';
+let S = {
+  creds: { user: 'admi', pass: '12345' },
+  cfg: { capital: 0, interes: 10, gracia: 5, minimo: 50000, moratoria: 0, frec: 'quincenal' },
+  clientes: [], prestamos: [], pagos: [], embargos: [], auditoria: [],
+  ids: { c: 1, p: 1, pg: 1, e: 1 }
+};
+let _chart = null;
+let _detId = null;
+
+// Constantes de etapas para embargos
+const ETAPAS = {
+  prejuridico: 'Prejurídico', demanda: 'Demanda', mandamiento: 'Mandamiento',
+  notificacion: 'Notificación', embargo: 'Embargo', secuestro: 'Secuestro',
+  remate: 'Remate', resuelto: 'Resuelto', cancelado: 'Cancelado'
+};
+const ETB = {
+  prejuridico: 'bg-w', demanda: 'bg-w', mandamiento: 'bg-b',
+  notificacion: 'bg-b', embargo: 'bg-r', secuestro: 'bg-r',
+  remate: 'bg-r', resuelto: 'bg-g', cancelado: 'bg-gray'
+};
+
+function save() { localStorage.setItem(DB, JSON.stringify(S)); }
+
+function load() {
+  try {
+    // Migrar versiones antiguas
+    ['rosaPolo_v9','rosaPolo_v8','rosaPolo_v7','rosaPolo_v6','rosaPolo_v5'].forEach(k => {
+      const old = localStorage.getItem(k);
+      if (old) {
+        try {
+          const d = JSON.parse(old);
+          if (!localStorage.getItem(DB)) {
+            S.clientes  = d.clientes  || [];
+            S.prestamos = d.prestamos || [];
+            S.pagos     = d.pagos     || [];
+            S.embargos  = d.embargos  || [];
+            S.auditoria = d.auditoria || [];
+            S.ids       = d.ids       || { c:1, p:1, pg:1, e:1 };
+            S.cfg = Object.assign({ capital:0, interes:10, gracia:5, minimo:50000, moratoria:0, frec:'quincenal' }, d.cfg || {});
+            S.creds = d.creds || { user:'admi', pass:'12345' };
+          }
+        } catch(e) {}
+        localStorage.removeItem(k);
+      }
+    });
+    const raw = localStorage.getItem(DB);
+    if (raw) {
+      const d = JSON.parse(raw);
+      S.clientes   = d.clientes   || [];
+      S.prestamos  = d.prestamos  || [];
+      S.pagos      = d.pagos      || [];
+      S.embargos   = d.embargos   || [];
+      S.auditoria  = d.auditoria  || [];
+      S.ids        = d.ids        || { c:1, p:1, pg:1, e:1 };
+      S.cfg = Object.assign({ capital:0, interes:10, gracia:5, minimo:50000, moratoria:0, frec:'quincenal' }, d.cfg || {});
+      if (d.creds && d.creds.user && d.creds.pass) { S.creds = d.creds; }
+    }
+    S.prestamos.forEach(p => {
+      if (p.interesesPendientes === undefined) p.interesesPendientes = 0;
+      if (p.abonoCapital === undefined) p.abonoCapital = 0;
+      if (p.tipo === 'amortizable' && !p.cuotas && p.numCuotas) genCuotas(p);
+    });
+    fixIds();
+  } catch(e) { console.warn('Error cargando datos:', e); }
+}
+
+function fixIds() {
+  if (S.clientes.length)  S.ids.c  = Math.max(...S.clientes.map(c=>c.id))  + 1;
+  if (S.prestamos.length) S.ids.p  = Math.max(...S.prestamos.map(p=>p.id)) + 1;
+  if (S.pagos.length)     S.ids.pg = Math.max(...S.pagos.map(pg=>pg.id))   + 1;
+  if (S.embargos.length)  S.ids.e  = Math.max(...S.embargos.map(e=>e.id))  + 1;
+  if (S.ids.c  < 1) S.ids.c  = 1;
+  if (S.ids.p  < 1) S.ids.p  = 1;
+  if (S.ids.pg < 1) S.ids.pg = 1;
+  if (S.ids.e  < 1) S.ids.e  = 1;
+}
+
+function audit(accion, detalle, tipo = 'info') {
+  S.auditoria.unshift({ id: Date.now(), fecha: new Date().toLocaleString('es-CO'), accion, detalle, tipo });
+  if (S.auditoria.length > 500) S.auditoria.length = 500;
+}
+
+const roundM  = x => Math.round(x / 1000) * 1000;
+const fmt = n => isNaN(+n) || n == null ? '0.00' : (+n).toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtF = f => f ? new Date(f+'T12:00:00').toLocaleDateString('es-CO') : '—';
+const hoy  = () => new Date().toISOString().split('T')[0];
+const difD = (a,b) => Math.floor((new Date(b)-new Date(a))/86400000);
+
+function tasaP(intMes, frec) {
+  const t = intMes / 100;
+  if (frec === 'diario')    return t / 30;
+  if (frec === 'semanal')   return t / 4;
+  if (frec === 'quincenal') return t / 2;
+  return t;
+}
+
+const id   = s => document.getElementById(s);
+const V    = s => (id(s)||{}).value || '';
+const setT = (s, t) => { const el = id(s); if (el) el.textContent = t; };
+function openM(mid)  { id(mid)?.classList.add('open'); }
+function closeM(mid) { id(mid)?.classList.remove('open'); }
+function closeAll()  { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+function filaPre(p) {
+  const be = p.estado === 'pagado' ? 'bg-gray' : p.estado === 'moroso' ? 'bg-r' : 'bg-g';
+  const le = p.estado === 'pagado' ? 'Pagado' : p.estado === 'moroso' ? 'Moroso' : 'Activo';
+  const gH = (p.garantias || []).map(g => `<span class="gb gb-${g}">${g}</span>`).join('');
+  const meses = p.tipo === 'amortizable' ? Math.ceil((p.numCuotas || 0) / (p.frecuencia === 'quincenal' ? 2 : p.frecuencia === 'mensual' ? 1 : p.frecuencia === 'semanal' ? 4 : 30)) : '—';
+  const ip = p.interesesPendientes || 0;
+  const ipHtml = ip > 0 ? `<span class="badge bg-w" title="Intereses Pendientes">$${fmt(ip)}</span>` : '<span class="text-m">—</span>';
+  return `<tr>
+    <td><b>#${p.id}</b></td>
+    <td>${p.clienteNombre}<br><small class="text-m">${p.tipo}</small></td>
+    <td class="mono">$${fmt(p.monto)}</td>
+    <td>${gH || '—'}</td>
+    <td>${p.interes}%</td>
+    <td>${p.frecuencia}</td>
+    <td>${meses}</td>
+    <td class="mono">$${fmt(p.saldo)}</td>
+    <td>${ipHtml}</td>
+    <td><span class="badge ${be}">${le}</span></td>
+    <td>
+      <button class="btn btn-primary btn-xs" onclick="verPre(${p.id})"><i class="fas fa-eye"></i></button>
+      <button class="btn btn-success btn-xs" onclick="abrirPago(${p.id})"><i class="fas fa-money-check-alt"></i></button>
+      <button class="btn btn-warning btn-xs" onclick="editLoan(${p.id})"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-xs" onclick="deleteLoan(${p.id})"><i class="fas fa-trash"></i></button>
+      <button class="btn btn-info btn-xs" onclick="addDisbursement(${p.id})"><i class="fas fa-plus-circle"></i></button>
+    </td>
+  </table>`;
+}
+
+function genCuotas(pre) {
+  if (pre.tipo !== 'amortizable') return;
+  const fi = new Date(pre.fechaInicio + 'T12:00:00');
+  const monto    = pre.monto;
+  const numCuotas = pre.numCuotas;
+  const tasa  = pre.interes / 100;
+  const abono = pre.abonoCapital || 0;
+  let cuotas  = [];
+
+  if (pre.frecuencia === 'quincenal') {
+    const numMeses = Math.ceil(numCuotas / 2);
+    let saldo = monto;
+    for (let m = 0; m < numMeses; m++) {
+      const intMes = saldo * tasa;
+      const intQ   = roundM(intMes / 2);
+      const abonoEf = roundM(Math.min(abono, saldo));
+      const fQ1 = new Date(fi); fQ1.setDate(fQ1.getDate() + m * 30);
+      cuotas.push({ numero: m*2+1, fechaVence: fQ1.toISOString().split('T')[0], capital: 0, interes: intQ, total: intQ, saldoAntes: saldo, estado: 'pendiente', etiqueta: `Mes ${m+1} — 1ª quincena (solo interés)` });
+      const fQ2 = new Date(fi); fQ2.setDate(fQ2.getDate() + m*30 + 15);
+      cuotas.push({ numero: m*2+2, fechaVence: fQ2.toISOString().split('T')[0], capital: abonoEf, interes: intQ, total: intQ+abonoEf, saldoAntes: saldo, estado: 'pendiente', etiqueta: `Mes ${m+1} — 2ª quincena${abonoEf>0?' (interés + abono $'+fmt(abonoEf)+')':' (interés)'}` });
+      saldo = Math.max(0, saldo - abonoEf);
+      if (saldo <= 0) break;
+    }
+    cuotas = cuotas.slice(0, numCuotas);
+  } else {
+    const fcMeses     = pre.frecuencia==='diario'?30:pre.frecuencia==='semanal'?4:pre.frecuencia==='quincenal'?2:1;
+    const plazoMeses  = pre.plazoMeses || (numCuotas / fcMeses);
+    const intTotal    = monto * (pre.interes / 100) * plazoMeses;
+    const totalPagar  = monto + intTotal;
+    const cuotaExacta = totalPagar / numCuotas;
+    const capCuota    = monto / numCuotas;
+    const intCuota    = intTotal / numCuotas;
+    for (let i = 1; i <= numCuotas; i++) {
+      const fv = new Date(fi);
+      if (pre.frecuencia === 'diario')       fv.setDate(fv.getDate() + i);
+      else if (pre.frecuencia === 'semanal') fv.setDate(fv.getDate() + i*7);
+      else fv.setMonth(fv.getMonth() + i);
+      cuotas.push({ numero: i, fechaVence: fv.toISOString().split('T')[0], capital: capCuota, interes: intCuota, total: cuotaExacta, estado: 'pendiente' });
+    }
+  }
+  pre.cuotas = cuotas;
+  pre.proximoPago = cuotas[0]?.fechaVence || null;
+}
+
+function calcResumen() {
+  const tipo  = V('pre-tipo');
+  const monto = +V('pre-monto') || 0;
+  const int   = +V('pre-int')   || 0;
+  const frec  = V('pre-frec');
+  const tieneAbono = id('pre-tiene-abono').checked;
+  const abono = tieneAbono ? (+V('pre-abono') || 0) : 0;
+
+  id('abono-box').style.display = frec === 'quincenal' ? 'block' : 'none';
+  if (frec !== 'quincenal') {
+    id('pre-tiene-abono').checked = false;
+    id('abono-detail').classList.remove('show');
+  }
+
+  const qprev = id('qprev');
+  if (!monto || !int) { qprev.style.display = 'none'; return; }
+
+  const tasa = int / 100;
+
+  if (tipo === 'rotativo') {
+    setT('res-tipo', 'Rotativo');
+    if (frec === 'quincenal') {
+      const intQ = roundM(monto * tasa / 2);
+      setT('res-cuota', `1ª: $${fmt(intQ)} | 2ª: $${fmt(intQ + abono)}`);
+      setT('res-total', 'Indefinido (renovable)');
+      setT('res-ncuotas', '— (se renueva)');
+      qprev.style.display = 'block';
+      setT('qp-1', '$' + fmt(intQ));
+      setT('qp-2i', '$' + fmt(intQ));
+      id('qp-abono-row').style.display = abono > 0 ? 'flex' : 'none';
+      setT('qp-2c', '$' + fmt(abono));
+      setT('qp-2t', '$' + fmt(intQ + abono));
+      setT('qp-saldo', '$' + fmt(Math.max(0, monto - abono)));
+    } else {
+      const tp = tasaP(int, frec);
+      setT('res-cuota', '$' + fmt(monto * tp));
+      setT('res-total', 'Indefinido (renovable)');
+      setT('res-ncuotas', '— (se renueva)');
+      qprev.style.display = 'none';
+    }
+  } else {
+    const nc = +V('pre-ncuotas') || 0;
+    setT('res-tipo', 'Amortizable');
+    setT('res-ncuotas', nc || '—');
+    if (!nc) { qprev.style.display = 'none'; return; }
+
+    if (frec === 'quincenal') {
+      const nm = Math.ceil(nc / 2);
+      let saldo = monto, totalCuotas = 0;
+      for (let m = 0; m < nm; m++) {
+        const intQ  = roundM(saldo * tasa / 2);
+        const abonoEf = roundM(Math.min(abono, saldo));
+        totalCuotas += intQ + intQ + abonoEf;
+        saldo = Math.max(0, saldo - abonoEf);
+        if (saldo <= 0) break;
+      }
+      const intQ1 = roundM(monto * tasa / 2);
+      setT('res-cuota', `1ª: $${fmt(intQ1)} | 2ª: $${fmt(intQ1 + abono)}`);
+      setT('res-total', '$' + fmt(totalCuotas));
+      setT('res-ncuotas', `${nc} cuotas (${nm} meses)`);
+      qprev.style.display = 'block';
+      setT('qp-1', '$' + fmt(intQ1));
+      setT('qp-2i', '$' + fmt(intQ1));
+      id('qp-abono-row').style.display = abono > 0 ? 'flex' : 'none';
+      setT('qp-2c', '$' + fmt(abono));
+      setT('qp-2t', '$' + fmt(intQ1 + abono));
+      setT('qp-saldo', '$' + fmt(Math.max(0, monto - abono)));
+    } else {
+      const plazoM  = +V('pre-plazo') || 0;
+      const fcM     = frec==='diario'?30:frec==='semanal'?4:frec==='quincenal'?2:1;
+      const meses   = plazoM > 0 ? plazoM : nc / fcM;
+      const intTot  = monto * (int/100) * meses;
+      const cuotaEx = (monto + intTot) / nc;
+      setT('res-cuota', '$' + fmt(cuotaEx));
+      setT('res-total', '$' + fmt(monto + intTot));
+      qprev.style.display = 'none';
+    }
+  }
+}
+
+function checkMora() {
+  const h = hoy();
+  S.prestamos.forEach(p => {
+    if (p.estado === 'pagado') return;
+    if (p.tipo === 'amortizable' && p.cuotas) {
+      const pend = p.cuotas.filter(c => c.estado === 'pendiente').sort((a,b) => a.numero-b.numero);
+      if (!pend.length && (p.interesesPendientes || 0) <= 0) { p.estado = 'pagado'; p.diasMora = 0; return; }
+      if (!pend.length) { p.estado = 'activo'; p.diasMora = 0; return; }
+      const dias = difD(pend[0].fechaVence, h);
+      if (dias > (S.cfg.gracia||5)) { p.estado = 'moroso'; p.diasMora = dias; }
+      else { p.estado = 'activo'; p.diasMora = 0; }
+    } else if (p.tipo === 'rotativo') {
+      if (!p.proximoPago) return;
+      const dias = difD(p.proximoPago, h);
+      if (dias > (S.cfg.gracia||5)) { p.estado = 'moroso'; p.diasMora = dias; }
+      else { p.estado = 'activo'; p.diasMora = 0; }
+    }
+  });
+}
+
+function upd() {
+  checkMora();
+  renderDash(); renderClientes(); renderPrestamos(); renderGars();
+  renderCobr(); renderEmbs(); renderAudit(); renderContadores(); updDL();
+  updCfgUI();
+}
+
+function renderContadores() {
+  const act = S.prestamos.filter(p => p.estado !== 'pagado');
+  id('cnt-cli').textContent = S.clientes.length;
+  id('cnt-pre').textContent = act.length;
+  const cp = S.prestamos.filter(p => p.tipo==='amortizable' && p.estado!=='pagado')
+    .reduce((a,p) => a + (p.cuotas||[]).filter(c=>c.estado==='pendiente').length, 0);
+  id('cnt-cob').textContent = cp;
+  id('cnt-emb').textContent = S.embargos.filter(e=>!['resuelto','cancelado'].includes(e.etapa)).length;
+  const mora = act.filter(p=>p.estado==='moroso').length;
+  id('notif-dot').style.display = (cp>0||mora>0) ? 'block' : 'none';
+}
+
+function updDL() {
+  ['dl-clis','dl-clis-emb'].forEach(did => {
+    const dl = id(did); if (!dl) return;
+    dl.innerHTML = S.clientes.map(c => `<option value="${c.nombre} (${c.cedula})" data-id="${c.id}">${c.nombre} (${c.cedula})</option>`).join('');
+  });
+}
+
+function renderDash() {
+  const activos = S.prestamos.filter(p=>p.estado!=='pagado');
+  const saldoT  = activos.reduce((a,p)=>a+p.saldo,0);
+  const totalP  = activos.reduce((a,p)=>a+p.monto,0);
+  const cap     = S.cfg.capital || totalP;
+  const ganCob  = S.pagos.filter(g=>g.estado==='pagado').reduce((a,p)=>a+(p.intereses||0),0);
+  const totalIntPend = activos.reduce((a,p)=>a+(p.interesesPendientes||0),0);
+
+  setT('d-capital','$'+fmt(cap));
+  setT('d-calle','$'+fmt(saldoT));
+  setT('d-prestado','$'+fmt(totalP));
+  setT('d-ganan','$'+fmt(ganCob));
+  setT('d-intpend','$'+fmt(totalIntPend));
+  setT('d-act', activos.filter(p=>p.estado==='activo').length);
+
+  const h = hoy(), h7 = new Date(); h7.setDate(h7.getDate()+7);
+  const venc = [];
+  S.prestamos.filter(p=>p.tipo==='amortizable'&&p.cuotas).forEach(p=>{
+    p.cuotas.filter(c=>c.estado==='pendiente').forEach(c=>{
+      const f = new Date(c.fechaVence+'T12:00:00');
+      if (f>=new Date(h)&&f<=h7) venc.push({...c,cliNom:p.clienteNombre});
+    });
+  });
+  venc.sort((a,b)=>new Date(a.fechaVence)-new Date(b.fechaVence));
+  const tbv = id('tbl-venc').querySelector('tbody');
+  tbv.innerHTML = venc.slice(0,8).map(v=>`<tr><td>${v.cliNom}</td><td>${fmtF(v.fechaVence)}</td><td class="mono">$${fmt(v.total)}</td>`).join('')
+    || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:18px">Sin vencimientos</td></tr>';
+
+  const mora = S.prestamos.filter(p=>p.estado==='moroso');
+  let al = '';
+  if (mora.length) al += `<div class="alert al-r"><i class="fas fa-exclamation-triangle"></i> <b>${mora.length} crédito(s) en mora.</b> Revise Cobranzas.</div>`;
+  const hoyV = venc.filter(v=>v.fechaVence===h).length;
+  if (hoyV) al += `<div class="alert al-w"><i class="fas fa-clock"></i> <b>${hoyV} cuota(s) vencen HOY.</b></div>`;
+  if (totalIntPend>0) al += `<div class="alert al-w"><i class="fas fa-exclamation-circle"></i> <b>$${fmt(totalIntPend)}</b> en intereses pendientes acumulados en cartera activa.</div>`;
+  if (!al) al = '<p class="text-m" style="padding:6px 0">Sin alertas activas ✓</p>';
+  id('alertas').innerHTML = al;
+  updChart();
+}
+
+function updChart() {
+  if (typeof Chart === 'undefined') return;
+  const ctx = id('chart-gar'); if (!ctx) return;
+  const cnt = {tarjeta:0,letra:0,hipoteca:0,prendario:0,personal:0};
+  S.prestamos.forEach(p=>(p.garantias||[]).forEach(g=>{if(cnt[g]!==undefined)cnt[g]++;}));
+  const data = Object.values(cnt);
+  const labels = ['Tarjeta Nómina','Letra de Cambio','Hipoteca','Prendario','Personal'];
+  const colors = ['#2563EB','#D97706','#7C3AED','#DC2626','#059669'];
+  if (_chart) { _chart.data.datasets[0].data = data; _chart.update(); return; }
+  _chart = new Chart(ctx.getContext('2d'), {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:3, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, cutout:'60%' }
+  });
+}
+
+function renderClientes() {
+  const src = (V('src-cli')||'').toLowerCase();
+  const flt = V('flt-cli');
+  const lista = S.clientes.filter(c => {
+    const ms = !src || c.nombre.toLowerCase().includes(src)||(c.cedula||'').includes(src);
+    const mf = !flt || c.estado===flt;
+    return ms && mf;
+  });
+  const tb = id('tbl-clientes').querySelector('tbody');
+  if (!lista.length) { tb.innerHTML=`<tr><td colspan="9"><div class="empty"><i class="fas fa-users"></i><p>Sin clientes</p></div></td></tr>`; return; }
+  tb.innerHTML = lista.map(c => {
+    const ps   = S.prestamos.filter(p=>p.clienteId===c.id&&p.estado!=='pagado');
+    const saldo = ps.reduce((a,p)=>a+p.saldo,0);
+    const intPend = ps.reduce((a,p)=>a+(p.interesesPendientes||0),0);
+    const gars  = [...new Set(ps.flatMap(p=>p.garantias||[]))];
+    const be = c.estado==='moroso'?'bg-r':c.estado==='inactivo'?'bg-gray':'bg-g';
+    const le = c.estado==='moroso'?'Moroso':c.estado==='inactivo'?'Inactivo':'Activo';
+    return `<tr>
+      <td><span class="text-m">#${c.id}</span></td>
+      <td><b>${c.nombre}</b><br><small class="text-m">${c.cedula}</small></td>
+      <td>${c.telefono}<br><small class="text-m">${c.email||''}</small></td>
+      <td>${ps.length} activo(s)</td>
+      <td>${gars.map(g=>`<span class="gb gb-${g}">${g}</span>`).join('')||'<span class="text-m">—</span>'}</td>
+      <td class="mono">$${fmt(saldo)}</td>
+      <td class="mono ${intPend>0?'text-w':'text-m'}">${intPend>0?'$'+fmt(intPend):'—'}</td>
+      <td><span class="badge ${be}">${le}</span></td>
+      <td>
+        <button class="btn btn-primary btn-xs" onclick="verCli(${c.id})"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-outline btn-xs" onclick="editCli(${c.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-success btn-xs" onclick="pagoDesde(${c.id})"><i class="fas fa-money-check-alt"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function saveCli() {
+  const eid = V('cli-id');
+  const d = {
+    id: eid ? +eid : S.ids.c++,
+    nombre: V('cli-nombre').trim(), cedula: V('cli-cedula').trim(),
+    telefono: V('cli-tel').trim(), email: V('cli-email').trim(),
+    direccion: V('cli-dir').trim(), empresa: V('cli-emp').trim(),
+    ingresos: +V('cli-ing')||0, estado:'activo', fechaReg: hoy()
+  };
+  if (!d.nombre||!d.cedula||!d.telefono) return Swal.fire('Error','Complete campos obligatorios','error');
+  if (eid) {
+    const i = S.clientes.findIndex(c=>c.id===+eid);
+    if (i!==-1) S.clientes[i]={...S.clientes[i],...d};
+    audit('cliente',`Editado: ${d.nombre}`,'cliente');
+  } else {
+    S.clientes.push(d);
+    audit('cliente',`Nuevo: ${d.nombre} (${d.cedula})`,'cliente');
+  }
+  save(); upd(); closeM('m-cliente');
+  Swal.fire({icon:'success',title:'Cliente guardado',timer:1400,showConfirmButton:false});
+}
+
+window.editCli = function(cid) {
+  const c = S.clientes.find(x=>x.id===cid); if (!c) return;
+  id('m-cli-title').textContent = 'Editar Cliente';
+  id('cli-id').value    = c.id;
+  id('cli-nombre').value = c.nombre; id('cli-cedula').value = c.cedula;
+  id('cli-tel').value   = c.telefono; id('cli-email').value = c.email||'';
+  id('cli-dir').value   = c.direccion||''; id('cli-emp').value = c.empresa||'';
+  id('cli-ing').value   = c.ingresos||'';
+  openM('m-cliente');
+};
+
+window.verCli = function(cid) {
+  const c = S.clientes.find(x => x.id === cid); if (!c) return;
+  const ps = S.prestamos.filter(p => p.clienteId === cid);
+  const pags = S.pagos.filter(p => p.clienteId === cid && p.estado === 'pagado');
+  const intPendTotal = ps.filter(p=>p.estado!=='pagado').reduce((a,p)=>a+(p.interesesPendientes||0),0);
+  let loansHtml = `<div class="card mb0"><div class="card-hdr"><span class="card-title"><i class="fas fa-folder-open"></i> Todos los Créditos (${ps.length})</span></div><div class="tbl-wrap"><table style="min-width:400px"><thead><tr><th>#ID</th><th>Monto</th><th>Interés</th><th>Frecuencia</th><th>Saldo</th><th>Int.Pend.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>`;
+  ps.forEach(p => {
+    const ip = p.interesesPendientes || 0;
+    loansHtml += `<tr>
+      <td>#${p.id}</td>
+      <td class="mono">$${fmt(p.monto)}</td>
+      <td>${p.interes}%</td>
+      <td>${p.frecuencia}</td>
+      <td class="mono fw7">$${fmt(p.saldo)}</td>
+      <td class="mono ${ip>0?'text-w':'text-m'}">${ip>0?'$'+fmt(ip):'—'}</td>
+      <td><span class="badge ${p.estado==='pagado'?'bg-gray':p.estado==='moroso'?'bg-r':'bg-g'}">${p.estado}</span></td>
+      <td><button class="btn btn-primary btn-xs" onclick="verPre(${p.id})">Ver</button> <button class="btn btn-success btn-xs" onclick="abrirPago(${p.id})">Pagar</button></td>
+    </tr>`;
+  });
+  loansHtml += `</tbody></table></div></div>`;
+  document.getElementById('m-det-title').textContent = `Cliente: ${c.nombre}`;
+  document.getElementById('m-det-body').innerHTML = `
+    <div class="frow">
+      <div class="card"><div class="card-hdr"><span class="card-title">Datos</span></div><td>${[['Nombre', c.nombre], ['Cédula', c.cedula], ['Teléfono', c.telefono], ['Email', c.email || '—'], ['Empresa', c.empresa || '—'], ['Ingresos', '$' + fmt(c.ingresos)], ['Estado', c.estado]].map(r => `<tr><td style="padding:6px 10px;color:var(--muted)">${r[0]}</td><td style="padding:6px 10px"><b>${r[1]}</b></td>`).join('')}</table></div>
+      <div class="card"><div class="card-hdr"><span class="card-title">Financiero</span></div><tr>${[['Total créditos', ps.length], ['Activos', ps.filter(p => p.estado !== 'pagado').length], ['Saldo pend.', '$' + fmt(ps.filter(p=>p.estado!=='pagado').reduce((a, p) => a + p.saldo, 0))], ['Int. Pendientes', intPendTotal>0?'<span class="badge bg-w">$'+fmt(intPendTotal)+'</span>':'—'], ['Total pagado', '$' + fmt(pags.reduce((a, p) => a + p.monto, 0))]].map(r => `<tr><td style="padding:6px 10px;color:var(--muted)">${r[0]}</td><td style="padding:6px 10px"><b>${r[1]}</b></td>`).join('')}</table></div>
+    </div>
+    ${loansHtml}
+  `;
+  document.getElementById('btn-det-pdf').onclick = () => pdfCli(cid);
+  openM('m-detalle');
+};
+
+function exportToExcel() {
+  const wb = XLSX.utils.book_new();
+  // Clientes
+  const clientesData = S.clientes.map(c => ({
+    ID: c.id, Nombre: c.nombre, Cédula: c.cedula, Teléfono: c.telefono,
+    Email: c.email, Dirección: c.direccion, Empresa: c.empresa,
+    Ingresos: c.ingresos, Estado: c.estado, FechaRegistro: c.fechaReg
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clientesData), 'Clientes');
+  // Préstamos (incluye intereses pendientes, garantías, etc.)
+  const prestamosData = S.prestamos.map(p => ({
+    ID: p.id, ClienteID: p.clienteId, Cliente: p.clienteNombre, Monto: p.monto, Saldo: p.saldo,
+    InteresesPendientes: p.interesesPendientes||0,
+    Interés: p.interes, Frecuencia: p.frecuencia, Tipo: p.tipo,
+    FechaInicio: p.fechaInicio, Estado: p.estado, AbonoCapital: p.abonoCapital || 0,
+    Notas: p.notas, Garantias: (p.garantias||[]).join(',')
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(prestamosData), 'Prestamos');
+  // Pagos
+  const pagosData = S.pagos.map(pg => ({
+    ID: pg.id, PrestamoID: pg.prestamoId, Cliente: pg.clienteNombre,
+    Cuota: pg.numCuota, Monto: pg.monto, Capital: pg.capital, Intereses: pg.intereses,
+    IntPendienteAntes: pg.intPendienteAntes||0, IntPendienteQuedo: pg.intPendienteQuedo||0,
+    FechaPago: pg.fechaPago, Metodo: pg.metodo, Referencia: pg.referencia, TipoPago: pg.tipoPago
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pagosData), 'Pagos');
+  // Embargos
+  const embargosData = S.embargos.map(e => ({
+    ID: e.id, ClienteID: e.clienteId, Cliente: e.clienteNombre, PrestamoID: e.prestamoId,
+    Etapa: e.etapa, FechaInicio: e.fechaInicio, Abogado: e.abogado, Juzgado: e.juzgado,
+    Radicado: e.radicado, Deuda: e.deuda, Observaciones: e.observaciones, UpdAt: e.updAt,
+    Historial: JSON.stringify(e.historial||[])
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(embargosData), 'Embargos');
+  // Auditoría
+  const auditoriaData = S.auditoria.map(a => ({
+    ID: a.id, Fecha: a.fecha, Accion: a.accion, Detalle: a.detalle, Tipo: a.tipo
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditoriaData), 'Auditoria');
+  // Configuración
+  const configData = [{
+    CapitalBase: S.cfg.capital, InteresDefault: S.cfg.interes, DiasGracia: S.cfg.gracia,
+    MontoMinimo: S.cfg.minimo, TasaMoratoria: S.cfg.moratoria, FrecuenciaDefault: S.cfg.frec,
+    Usuario: S.creds.user, Contrasena: S.creds.pass
+  }];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(configData), 'Configuracion');
+  // IDs (contadores)
+  const idsData = [{
+    NextCliente: S.ids.c, NextPrestamo: S.ids.p, NextPago: S.ids.pg, NextEmbargo: S.ids.e
+  }];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(idsData), 'IDs');
+
+  XLSX.writeFile(wb, `RosaPolo_BackupCompleto_${hoy()}.xlsx`);
+}
+
+function importExcel(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, { type: 'array' });
+    // Clientes
+    const sheetCli = workbook.Sheets['Clientes'];
+    if (sheetCli) {
+      const rows = XLSX.utils.sheet_to_json(sheetCli);
+      S.clientes = rows.map(r => ({
+        id: r.ID, nombre: r.Nombre, cedula: r.Cédula, telefono: r.Teléfono,
+        email: r.Email, direccion: r.Dirección, empresa: r.Empresa,
+        ingresos: r.Ingresos, estado: r.Estado, fechaReg: r.FechaRegistro
+      }));
+    }
+    // Préstamos
+    const sheetPre = workbook.Sheets['Prestamos'];
+    if (sheetPre) {
+      const rows = XLSX.utils.sheet_to_json(sheetPre);
+      S.prestamos = rows.map(r => ({
+        id: r.ID, clienteId: r.ClienteID, clienteNombre: r.Cliente, monto: r.Monto, saldo: r.Saldo,
+        interesesPendientes: r.InteresesPendientes||0, interes: r.Interés, frecuencia: r.Frecuencia,
+        tipo: r.Tipo, fechaInicio: r.FechaInicio, estado: r.Estado, abonoCapital: r.AbonoCapital||0,
+        notas: r.Notas, garantias: r.Garantias ? r.Garantias.split(',') : [], cuotas: [], numCuotas: 0,
+        plazoMeses: 0, proximoPago: null, diasMora: 0, numCuota: 0, extraDisbursements: []
+      }));
+    }
+    // Pagos
+    const sheetPagos = workbook.Sheets['Pagos'];
+    if (sheetPagos) {
+      const rows = XLSX.utils.sheet_to_json(sheetPagos);
+      S.pagos = rows.map(r => ({
+        id: r.ID, prestamoId: r.PrestamoID, clienteId: 0, clienteNombre: r.Cliente,
+        numCuota: r.Cuota, monto: r.Monto, capital: r.Capital, intereses: r.Intereses,
+        intPendienteAntes: r.IntPendienteAntes||0, intPendienteQuedo: r.IntPendienteQuedo||0,
+        fechaPago: r.FechaPago, metodo: r.Metodo, referencia: r.Referencia, tipoPago: r.TipoPago, estado: 'pagado'
+      }));
+    }
+    // Embargos
+    const sheetEmb = workbook.Sheets['Embargos'];
+    if (sheetEmb) {
+      const rows = XLSX.utils.sheet_to_json(sheetEmb);
+      S.embargos = rows.map(r => ({
+        id: r.ID, clienteId: r.ClienteID, clienteNombre: r.Cliente, prestamoId: r.PrestamoID,
+        etapa: r.Etapa, fechaInicio: r.FechaInicio, abogado: r.Abogado, juzgado: r.Juzgado,
+        radicado: r.Radicado, deuda: r.Deuda, observaciones: r.Observaciones, updAt: r.UpdAt,
+        historial: r.Historial ? JSON.parse(r.Historial) : []
+      }));
+    }
+    // Auditoría
+    const sheetAud = workbook.Sheets['Auditoria'];
+    if (sheetAud) {
+      const rows = XLSX.utils.sheet_to_json(sheetAud);
+      S.auditoria = rows.map(r => ({
+        id: r.ID, fecha: r.Fecha, accion: r.Accion, detalle: r.Detalle, tipo: r.Tipo
+      }));
+    }
+    // Configuración
+    const sheetCfg = workbook.Sheets['Configuracion'];
+    if (sheetCfg) {
+      const rows = XLSX.utils.sheet_to_json(sheetCfg);
+      if (rows.length) {
+        S.cfg = {
+          capital: rows[0].CapitalBase || 0, interes: rows[0].InteresDefault || 10,
+          gracia: rows[0].DiasGracia || 5, minimo: rows[0].MontoMinimo || 50000,
+          moratoria: rows[0].TasaMoratoria || 3, frec: rows[0].FrecuenciaDefault || 'quincenal'
+        };
+        S.creds = { user: rows[0].Usuario || 'admi', pass: rows[0].Contrasena || '12345' };
+      }
+    }
+    // IDs
+    const sheetIds = workbook.Sheets['IDs'];
+    if (sheetIds) {
+      const rows = XLSX.utils.sheet_to_json(sheetIds);
+      if (rows.length) {
+        S.ids = {
+          c: rows[0].NextCliente || 1, p: rows[0].NextPrestamo || 1,
+          pg: rows[0].NextPago || 1, e: rows[0].NextEmbargo || 1
+        };
+      }
+    }
+    // Reconstruir cuotas para préstamos amortizables
+    S.prestamos.forEach(p => {
+      if (p.tipo === 'amortizable') {
+        if (p.cuotas && p.cuotas.length) p.cuotas = [];
+        genCuotas(p);
+        // marcar como pagadas las cuotas que ya se pagaron según S.pagos
+        const pagosLoan = S.pagos.filter(pg => pg.prestamoId === p.id);
+        if (pagosLoan.length && p.cuotas) {
+          pagosLoan.forEach(pg => {
+            const cuota = p.cuotas.find(c => c.numero === pg.numCuota);
+            if (cuota) cuota.estado = 'pagado';
+          });
+        }
+        // recalcular saldo
+        p.saldo = p.cuotas.filter(c => c.estado !== 'pagado').reduce((a,c)=>a+c.capital,0);
+        if (p.saldo <= 0 && (p.interesesPendientes||0) <= 0) p.estado = 'pagado';
+      }
+    });
+    fixIds(); save(); upd();
+    Swal.fire('Importado', 'Datos importados correctamente desde Excel', 'success');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.clientes && data.prestamos && data.pagos && data.embargos && data.cfg) {
+        S.clientes = data.clientes;
+        S.prestamos = data.prestamos;
+        S.pagos = data.pagos;
+        S.embargos = data.embargos;
+        S.auditoria = data.auditoria || [];
+        S.ids = data.ids;
+        S.cfg = data.cfg;
+        S.creds = data.creds || { user: 'admi', pass: '12345' };
+        S.prestamos.forEach(p => { if (p.interesesPendientes === undefined) p.interesesPendientes = 0; });
+        fixIds(); save(); upd();
+        Swal.fire('Éxito', 'Base de datos restaurada desde JSON', 'success');
+      } else {
+        Swal.fire('Error', 'El archivo JSON no tiene la estructura esperada', 'error');
+      }
+    } catch (err) {
+      Swal.fire('Error', 'Archivo JSON inválido', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function saveCR(cb) {
+  const nom = id('cr-nom').value.trim(), ced = id('cr-ced').value.trim(), tel = id('cr-tel').value.trim();
+  if (!nom||!ced||!tel) return Swal.fire('Error','Complete todos los campos','error');
+  const n = { id:S.ids.c++, nombre:nom, cedula:ced, telefono:tel, email:'', direccion:'', empresa:'', ingresos:0, estado:'activo', fechaReg:hoy() };
+  S.clientes.push(n); audit('cliente',`Rápido: ${nom}`,'cliente');
+  save(); updDL(); closeM('m-cli-rap');
+  if (cb) cb(n);
+}
+
+window.pagoDesde = function(cid) {
+  const ps = S.prestamos.filter(p=>p.clienteId===cid&&p.estado!=='pagado');
+  if (!ps.length) return Swal.fire('Info','Sin créditos activos','info');
+  if (ps.length===1) return abrirPago(ps[0].id);
+  Swal.fire({ title:'Seleccionar Crédito', input:'select',
+    inputOptions:Object.fromEntries(ps.map(p=>[p.id,`#${p.id} — $${fmt(p.saldo)} (${p.frecuencia})`])),
+    showCancelButton:true }).then(r=>{ if(r.isConfirmed&&r.value) abrirPago(+r.value); });
+};
+
+function abrirNuevoPre() {
+  id('f-prestamo').reset();
+  id('pre-cli-id').value = '';
+  id('pre-cli-info').textContent = '';
+  id('pre-fecha').value = hoy();
+  id('pre-int').value   = S.cfg.interes||10;
+  id('pre-frec').value  = S.cfg.frec||'quincenal';
+  id('pre-tipo').value  = 'rotativo';
+  id('div-amort').style.display = 'none';
+  id('pre-tiene-abono').checked = false;
+  id('abono-detail').classList.remove('show');
+  id('pre-abono').value = '0';
+  id('qprev').style.display = 'none';
+  id('abono-box').style.display = (S.cfg.frec||'quincenal')==='quincenal' ? 'block' : 'none';
+  document.querySelectorAll('.gar-ck').forEach(cb=>{ cb.checked=false; });
+  document.querySelectorAll('.gar-det').forEach(d=>d.classList.remove('show'));
+  calcResumen();
+  openM('m-prestamo');
+}
+
+function savePre() {
+  const cliId = +V('pre-cli-id');
+  if (!cliId) return Swal.fire('Error','Seleccione un cliente','error');
+  const cli = S.clientes.find(c=>c.id===cliId);
+  if (!cli) return Swal.fire('Error','Cliente no válido','error');
+
+  let monto = +V('pre-monto');
+  if (!monto||monto<(S.cfg.minimo||0)) return Swal.fire('Error',`Monto mínimo: $${fmt(S.cfg.minimo)}`,'error');
+  monto = roundM(monto);
+
+  const gars = Array.from(document.querySelectorAll('.gar-ck:checked')).map(cb=>cb.value);
+  if (!gars.length) return Swal.fire('Error','Seleccione al menos una garantía','error');
+
+  for (const g of gars) {
+    const reqs = document.querySelectorAll(`#gd-${g} .rq`);
+    for (const r of reqs) { if (!r.value.trim()) return Swal.fire('Error',`Complete datos de garantía: ${g}`,'error'); }
+  }
+
+  const reqs = {};
+  if (gars.includes('tarjeta'))   reqs.tarjeta  = { numero:V('gt-num'), banco:V('gt-banco'), pass:id('gt-pass').value, tipo:V('gt-tipo') };
+  if (gars.includes('letra'))     reqs.letra    = { numero:V('gl-num'), valor:V('gl-val'), descripcion:V('gl-desc') };
+  if (gars.includes('hipoteca'))  reqs.hipoteca = { direccion:V('gh-dir'), matricula:V('gh-mat'), avaluo:V('gh-aval') };
+  if (gars.includes('prendario')) reqs.prendario= { bien:V('gp-bien'), placa:V('gp-placa'), valor:V('gp-val') };
+  if (gars.includes('personal'))  reqs.personal = { codeudor:V('gpe-nom'), cedula:V('gpe-ced'), telefono:V('gpe-tel') };
+
+  const int  = +V('pre-int');
+  const frec = V('pre-frec');
+  const fecha = V('pre-fecha');
+  const tipo  = V('pre-tipo');
+  const tieneAbono = id('pre-tiene-abono').checked;
+  const abonoCapital = (frec==='quincenal'&&tieneAbono) ? roundM(+V('pre-abono')||0) : 0;
+
+  const pre = {
+    id: S.ids.p++, clienteId: cliId, clienteNombre: cli.nombre,
+    monto, saldo: monto, garantias: gars, requisitos: reqs,
+    interes: int, frecuencia: frec, fechaInicio: fecha,
+    estado: 'activo', diasMora: 0, numCuota: 0,
+    notas: V('pre-notas'), tipo, abonoCapital,
+    interesesPendientes: 0
+  };
+
+  if (tipo === 'rotativo') {
+    const fp = new Date(fecha+'T12:00:00');
+    if (frec==='diario')         fp.setDate(fp.getDate()+1);
+    else if (frec==='semanal')   fp.setDate(fp.getDate()+7);
+    else if (frec==='quincenal') fp.setDate(fp.getDate()+15);
+    else                         fp.setMonth(fp.getMonth()+1);
+    pre.proximoPago = fp.toISOString().split('T')[0];
+    pre.cuotaMonto  = roundM(pre.monto*tasaP(int,frec));
+    pre.numCuotas   = null;
+    S.prestamos.push(pre);
+  } else {
+    const nc = +V('pre-ncuotas');
+    if (!nc) return Swal.fire('Error','Ingrese número de cuotas','error');
+    if (frec==='quincenal'&&nc%2!==0) return Swal.fire('Error','Para quincenal el número de cuotas debe ser par (2 por mes)','error');
+    pre.numCuotas = nc;
+    const plazoUsuario = +document.getElementById('pre-plazo').value || 0;
+    const fcMeses = frec==='diario'?30:frec==='semanal'?4:frec==='quincenal'?2:1;
+    pre.plazoMeses = plazoUsuario > 0 ? plazoUsuario : nc / fcMeses;
+    S.prestamos.push(pre);
+    genCuotas(pre);
+  }
+
+  if (!S.cfg.capital) S.cfg.capital = monto;
+  audit('credito',`Crédito #${pre.id} — ${cli.nombre} — $${fmt(monto)} — ${frec}${abonoCapital>0?' — abono $'+fmt(abonoCapital):''}`, 'credito');
+  save(); upd(); closeM('m-prestamo');
+
+  const q1 = roundM(monto*int/100/2);
+  Swal.fire({ icon:'success', title:'Crédito creado',
+    html:`<b>${cli.nombre}</b><br>$${fmt(monto)} | ${int}% mensual<br>${frec==='quincenal'?`<small>1ª quincena: $${fmt(q1)}<br>2ª quincena: $${fmt(q1+abonoCapital)}${abonoCapital>0?`<br><span style="color:var(--g)">Abono cap: $${fmt(abonoCapital)}</span>`:''}.</small>`:''}` });
+}
+
+function renderPrestamos() {
+  const todos=S.prestamos, act=todos.filter(p=>p.estado==='activo'), mora=todos.filter(p=>p.estado==='moroso'), pag=todos.filter(p=>p.estado==='pagado');
+  [['todos',todos],['act',act],['mora',mora],['pag',pag]].forEach(([k,lista])=>{
+    const tb = id(`tbl-pre-${k}`)?.querySelector('tbody'); if (!tb) return;
+    tb.innerHTML = lista.length ? lista.map(filaPre).join('') : `<tr><td colspan="11"><div class="empty"><i class="fas fa-file-invoice"></i><p>Sin créditos</p></div></td></tr>`;
+  });
+  setT('p-total','$'+fmt(todos.reduce((a,p)=>a+p.monto,0)));
+  setT('p-saldo','$'+fmt(todos.filter(p=>p.estado!=='pagado').reduce((a,p)=>a+p.saldo,0)));
+  setT('p-mora','$'+fmt(mora.reduce((a,p)=>a+p.saldo,0)));
+  setT('p-prom',(todos.length?todos.reduce((a,p)=>a+p.interes,0)/todos.length:0).toFixed(1)+'%');
+}
+
+window.verPre = function(pid) {
+  const p = S.prestamos.find(x=>x.id===pid); if (!p) return;
+  _detId = pid;
+  const pags = S.pagos.filter(pg=>pg.prestamoId===pid&&pg.estado==='pagado');
+  const tPag = pags.reduce((a,pg)=>a+pg.monto,0);
+  const tInt = pags.reduce((a,pg)=>a+(pg.intereses||0),0);
+  const tCap = pags.reduce((a,pg)=>a+(pg.capital||0),0);
+  const ip   = p.interesesPendientes || 0;
+  const gH   = (p.garantias||[]).map(g=>`<span class="gb gb-${g}">${g}</span>`).join(' ');
+  id('m-det-title').textContent = `Crédito #${p.id} — ${p.clienteNombre}`;
+  const abInfo = p.abonoCapital>0 ? `$${fmt(p.abonoCapital)} / 2ª quincena` : 'Sin abono';
+
+  let extraHtml = '';
+  if (p.extraDisbursements && p.extraDisbursements.length) {
+    extraHtml = `<div class="card mb0" style="margin-top:14px">
+      <div class="card-hdr"><span class="card-title">Historial de Sobre Créditos</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Monto</th><th>Concepto</th><th>Saldo Anterior</th><th>Saldo Nuevo</th></tr></thead>
+      <tbody>${p.extraDisbursements.map(ed=>`<tr><td>${fmtF(ed.fecha)}</td><td class="mono">$${fmt(ed.monto)}</td><td>${ed.concepto}</td><td class="mono">$${fmt(ed.saldoAnterior)}</td><td class="mono">$${fmt(ed.saldoNuevo)}</td></tr>`).join('')}</tbody></table></div>
+    </div>`;
+  }
+
+  const intPendHtml = ip > 0 ? `<div class="int-pend-box" style="margin-bottom:14px">
+    <div class="ipb-left">
+      <div class="ipb-ico"><i class="fas fa-exclamation-circle"></i></div>
+      <div>
+        <span class="ipb-label">Intereses Pendientes Acumulados</span>
+        <span class="ipb-amount">$${fmt(ip)}</span>
+      </div>
+    </div>
+    <button class="btn btn-warning btn-xs" onclick="closeM('m-detalle');abrirPago(${p.id})"><i class="fas fa-money-check-alt"></i> Cobrar</button>
+  </div>` : '';
+
+  id('m-det-body').innerHTML = `
+    <div class="stats-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+      <div class="stat"><div><div class="stat-lbl">Monto Original</div><div class="stat-val" style="font-size:1.1rem">$${fmt(p.monto)}</div></div></div>
+      <div class="stat"><div><div class="stat-lbl">Saldo Capital</div><div class="stat-val" style="font-size:1.1rem;color:var(--r)">$${fmt(p.saldo)}</div></div></div>
+      <div class="stat"><div><div class="stat-lbl">Int. Pendientes</div><div class="stat-val" style="font-size:1.1rem;color:var(--w)">$${fmt(ip)}</div></div></div>
+      <div class="stat"><div><div class="stat-lbl">Total Pagado</div><div class="stat-val" style="font-size:1.1rem;color:var(--g)">$${fmt(tPag)}</div></div></div>
+    </div>
+    ${intPendHtml}
+    <div class="frow">
+      <div class="card mb0"><div class="card-hdr"><span class="card-title">Información</span></div>
+        <table style="min-width:auto;font-size:.84rem">${[['Cliente',p.clienteNombre],['CC',((S.clientes.find(c=>c.id===p.clienteId)||{}).cedula)||'—'],['Tel.',((S.clientes.find(c=>c.id===p.clienteId)||{}).telefono)||'—'],['Inicio',fmtF(p.fechaInicio)],['Próximo pago',fmtF(p.proximoPago)],['Interés',p.interes+'% mensual'],['Frecuencia',p.frecuencia],['Tipo',p.tipo],['Abono capital',abInfo],['Estado',`<span class="badge ${p.estado==='pagado'?'bg-gray':p.estado==='moroso'?'bg-r':'bg-g'}">${p.estado}</span>`],['Garantías',gH],['Notas',p.notas||'—']].map(r=>`<tr><td style="padding:5px 9px;color:var(--muted)">${r[0]}</td><td style="padding:5px 9px">${r[1]}</td>`).join('')}</table>
+      </div>
+      <div class="card mb0"><div class="card-hdr"><span class="card-title">Resumen Pagos</span></div>
+        <table style="min-width:auto;font-size:.84rem">${[['Cuotas pagadas',pags.length],['Total pagado','$'+fmt(tPag)],['Intereses cobrados','$'+fmt(tInt)],['Capital amortizado','$'+fmt(tCap)],['Saldo capital','$'+fmt(p.saldo)],['Int. Pendientes',ip>0?`<span style="color:var(--w);font-weight:700">$${fmt(ip)}</span>`:'—']].map(r=>`<tr><td style="padding:5px 9px;color:var(--muted)">${r[0]}</td><td style="padding:5px 9px;font-weight:700;font-family:'DM Mono',monospace">${r[1]}</td>`).join('')}</table>
+      </div>
+    </div>
+    ${p.cuotas?`<div class="card mb0" style="margin-top:14px">
+      <div class="card-hdr"><span class="card-title">Plan de Cuotas</span><button class="btn btn-outline btn-xs" onclick="verTodasCuotas(${p.id})"><i class="fas fa-list"></i> Ver todas</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Vence</th><th>Descripción</th><th>Capital</th><th>Interés</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>${p.cuotas.slice(0,6).map(c=>`<tr>
+        <td>${c.numero}</td>
+        <td>${fmtF(c.fechaVence)}</td>
+        <td style="font-size:.77rem;color:var(--muted)">${c.etiqueta||''}</td>
+        <td class="mono" style="color:var(--g)">$${fmt(c.capital)}</td>
+        <td class="mono" style="color:var(--w)">$${fmt(c.interes)}</td>
+        <td class="mono fw7">$${fmt(c.total)}</td>
+        <td><span class="badge ${c.estado==='pagado'?'bg-g':'bg-b'}">${c.estado}</span></td>
+        <td><button class="btn btn-warning btn-xs" onclick="editCuota(${p.id}, ${c.numero})"><i class="fas fa-edit"></i></button></td>
+      </tr>`).join('')}${p.cuotas.length>6?`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:10px">...y ${p.cuotas.length-6} más — <button class="btn btn-outline btn-xs" onclick="verTodasCuotas(${p.id})">Ver todas</button></td>`:''}</tbody></table></div>
+    </div>`:''}
+    <div class="card mb0" style="margin-top:14px">
+      <div class="card-hdr"><span class="card-title">Historial de Pagos</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Cuota</th><th>Fecha</th><th>Total</th><th>Capital</th><th>Intereses</th><th>Int.Pend.Quedó</th><th>Tipo</th><th>Método</th><th>Acciones</th></tr></thead>
+      <tbody>${pags.length?pags.map(pg=>`<tr>
+        <td>${pg.numCuota}</td>
+        <td>${fmtF(pg.fechaPago)}</td>
+        <td class="mono">$${fmt(pg.monto)}</td>
+        <td class="mono text-g">$${fmt(pg.capital||0)}</td>
+        <td class="mono text-w">$${fmt(pg.intereses||0)}</td>
+        <td class="mono ${(pg.intPendienteQuedo||0)>0?'text-w':'text-m'}">${(pg.intPendienteQuedo||0)>0?'$'+fmt(pg.intPendienteQuedo):'—'}</td>
+        <td><span class="badge bg-p">${pg.tipoPago||'—'}</span></td>
+        <td>${pg.metodo||'—'}</td>
+        <td><button class="btn btn-warning btn-xs" onclick="editPayment(${pg.id})"><i class="fas fa-edit"></i></button></td>
+      </tr>`).join(''):'<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px">Sin pagos</td>'}</tbody></table></div>
+    </div>
+    ${extraHtml}
+  `;
+  const actionsDiv = document.querySelector('#m-detalle .mfoot');
+  if (actionsDiv) {
+    let oldDiv = document.getElementById('custom-loan-actions');
+    if (oldDiv) oldDiv.remove();
+    const btnDiv = document.createElement('div');
+    btnDiv.id = 'custom-loan-actions';
+    btnDiv.style.marginRight = 'auto';
+    btnDiv.innerHTML = `<button class="btn btn-success btn-sm" onclick="abrirPago(${pid})"><i class="fas fa-money-check-alt"></i> Pagar</button> <button class="btn btn-warning btn-sm" onclick="editLoan(${pid})"><i class="fas fa-edit"></i> Editar</button> <button class="btn btn-info btn-sm" onclick="addDisbursement(${pid})"><i class="fas fa-plus-circle"></i> Desemb.</button> <button class="btn btn-danger btn-sm" onclick="deleteLoan(${pid})"><i class="fas fa-trash"></i></button>`;
+    actionsDiv.insertBefore(btnDiv, actionsDiv.firstChild);
+  }
+  id('btn-det-pdf').onclick = () => pdfPre(pid);
+  id('btn-det-pdf').innerHTML = '<i class="fas fa-file-pdf"></i> PDF Crédito';
+  openM('m-detalle');
+};
+
+window.editCuota = function(pid, numCuota) {
+  const loan = S.prestamos.find(p => p.id === pid); if (!loan || !loan.cuotas) return;
+  const cuota = loan.cuotas.find(c => c.numero === numCuota); if (!cuota) return;
+  id('edit-cuota-pid').value   = pid;
+  id('edit-cuota-num').value   = numCuota;
+  id('edit-cuota-fecha').value = cuota.fechaVence;
+  id('edit-cuota-cap').value   = cuota.capital;
+  id('edit-cuota-int').value   = cuota.interes;
+  id('edit-cuota-total').value = cuota.total;
+  openM('m-editcuota');
+};
+
+function saveEditCuota() {
+  const pid = +id('edit-cuota-pid').value;
+  const num = +id('edit-cuota-num').value;
+  const loan = S.prestamos.find(p => p.id === pid); if (!loan || !loan.cuotas) return;
+  const cuota = loan.cuotas.find(c => c.numero === num); if (!cuota) return;
+  const newFecha = id('edit-cuota-fecha').value;
+  const newCap   = +id('edit-cuota-cap').value;
+  const newInt   = +id('edit-cuota-int').value;
+  if (!newFecha || isNaN(newCap) || isNaN(newInt)) return Swal.fire('Error', 'Datos inválidos', 'error');
+  cuota.fechaVence = newFecha;
+  cuota.capital    = newCap;
+  cuota.interes    = newInt;
+  cuota.total      = newCap + newInt;
+  loan.saldo = loan.cuotas.filter(c=>c.estado!=='pagado').reduce((a,c)=>a+c.capital,0);
+  if (loan.saldo <= 0 && (loan.interesesPendientes||0) <= 0) loan.estado = 'pagado';
+  else loan.estado = 'activo';
+  loan.cuotas.sort((a,b) => a.numero - b.numero);
+  const pend = loan.cuotas.filter(c=>c.estado==='pendiente');
+  loan.proximoPago = pend.length ? pend[0].fechaVence : null;
+  audit('credito', `Cuota #${num} crédito #${pid} editada`, 'config');
+  save(); upd(); closeM('m-editcuota');
+  Swal.fire('Éxito', 'Cuota actualizada', 'success');
+}
+
+window.verTodasCuotas = function(pid) {
+  const p = S.prestamos.find(x=>x.id===pid); if (!p||!p.cuotas) return;
+  const h = hoy();
+  const filas = p.cuotas.sort((a,b)=>a.numero-b.numero).map(c=>{
+    const est = c.estado==='pagado'?'<span style="color:var(--g);font-weight:700">✓ Pagada</span>':c.fechaVence<h?'<span style="color:var(--r);font-weight:700">⚠ Vencida</span>':'<span style="color:var(--b)">Pendiente</span>';
+    return `<tr style="font-size:.81rem"><td style="padding:5px 8px">#${c.numero}</td><td style="padding:5px 8px">${fmtF(c.fechaVence)}<div style="font-size:.7rem;color:var(--p)">${c.etiqueta||''}</div></td><td style="padding:5px 8px;font-family:monospace;font-weight:700;color:var(--p)">$${fmt(c.total)}</td><td style="padding:5px 8px;font-family:monospace;color:var(--g)">$${fmt(c.capital)}</td><td style="padding:5px 8px;font-family:monospace;color:var(--w)">$${fmt(c.interes)}</td><td style="padding:5px 8px">${est}</td></tr>`;
+  }).join('');
+  Swal.fire({ title:`Cuotas — Crédito #${p.id} (${p.clienteNombre})`, width:680,
+    html:`<div style="max-height:400px;overflow-y:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f0edf8;font-size:.73rem;text-transform:uppercase;color:var(--p)"><th style="padding:7px">N°</th><th style="padding:7px">Vence</th><th style="padding:7px">Total</th><th style="padding:7px">Capital</th><th style="padding:7px">Interés</th><th style="padding:7px">Estado</th></tr></thead><tbody>${filas}</tbody></table></div>`,
+    showCancelButton:true, showConfirmButton:false, cancelButtonText:'Cerrar' });
+};
+
+function renderGars() {
+  const cnt={tarjeta:0,letra:0,hipoteca:0,prendario:0,personal:0};
+  S.prestamos.forEach(p=>(p.garantias||[]).forEach(g=>{if(cnt[g]!==undefined)cnt[g]++;}));
+  Object.keys(cnt).forEach(k=>{const el=id('gs-'+k);if(el)el.textContent=cnt[k];});
+  const tb=id('tbl-gars').querySelector('tbody');
+  tb.innerHTML=S.prestamos.length?S.prestamos.map(p=>{
+    const gH=(p.garantias||[]).map(g=>`<span class="gb gb-${g}">${g}</span>`).join('');
+    const det=Object.entries(p.requisitos||{}).map(([t,d])=>Object.entries(d).filter(([k,v])=>v&&k!=='pass').map(([k,v])=>`<b>${k}:</b>${v}`).join(', ')).join(' | ')||'—';
+    const be=p.estado==='pagado'?'bg-gray':p.estado==='moroso'?'bg-r':'bg-g';
+    return `<tr>
+      <td><b>#${p.id}</b></td>
+      <td>${p.clienteNombre}</td>
+      <td>${gH}</td>
+      <td style="font-size:.78rem;max-width:200px;word-break:break-word">${det}</td>
+      <td class="mono">$${fmt(p.monto)}</td>
+      <td><span class="badge ${be}">${p.estado}</span></td>
+      <td><button class="btn btn-primary btn-xs" onclick="verPre(${p.id})"><i class="fas fa-eye"></i></button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="7"><div class="empty"><i class="fas fa-shield-alt"></i><p>Sin garantías</p></div></td>`;
+}
+
+function renderCobr() {
+  const h=hoy();
+  const pAmort=S.prestamos.filter(p=>p.tipo==='amortizable'&&p.estado!=='pagado');
+  let todas=[];
+  pAmort.forEach(p=>{ if(p.cuotas) p.cuotas.filter(c=>c.estado==='pendiente').forEach(c=>todas.push({...c,pid:p.id,cliNom:p.clienteNombre,intPend:p.interesesPendientes||0})); });
+  const venc=todas.filter(c=>c.fechaVence<h);
+  const pags=S.pagos.filter(p=>p.estado==='pagado');
+
+  setT('c-hoy','$'+fmt(todas.filter(c=>c.fechaVence===h).reduce((a,c)=>a+c.total,0)));
+  setT('c-phoy','$'+fmt(pags.filter(p=>p.fechaPago===h).reduce((a,p)=>a+p.monto,0)));
+  setT('c-pend',todas.length);
+  setT('c-mora',venc.length);
+
+  const grps={};
+  todas.forEach(c=>{ if(!grps[c.pid])grps[c.pid]=[]; grps[c.pid].push(c); });
+  const tbPend=id('tbl-cob-pend').querySelector('tbody');
+  if (!Object.keys(grps).length) {
+    tbPend.innerHTML=`<tr><td colspan="9"><div class="empty"><i class="fas fa-check-circle"></i><p>Sin cuotas pendientes</p></div></td>`;
+  } else {
+    tbPend.innerHTML=Object.entries(grps).map(([pid,cuotas])=>{
+      const pre=S.prestamos.find(x=>x.id===+pid); if (!pre) return '';
+      const prox=cuotas.sort((a,b)=>a.numero-b.numero)[0];
+      const mv=cuotas.filter(c=>c.fechaVence<h).length;
+      const ip=pre.interesesPendientes||0;
+      const et=prox.etiqueta?`<div style="font-size:.73rem;color:var(--p);margin-top:2px">${prox.etiqueta}</div>`:'';
+      return `<tr>
+        <td><b>${pre.clienteNombre}</b></td>
+        <td>#${pre.id}</td>
+        <td><span class="badge bg-b">${cuotas.length} pend.</span>${mv>0?`<span class="badge bg-r" style="margin-left:4px">${mv} venc.</span>`:''} ${et}</td>
+        <td>${fmtF(prox.fechaVence)}</td>
+        <td class="mono fw7" style="color:var(--p)">$${fmt(prox.total)}</td>
+        <td class="mono text-g">$${fmt(prox.capital)}</td>
+        <td class="mono text-w">$${fmt(prox.interes)}</td>
+        <td class="mono ${ip>0?'text-w':''}">${ip>0?'<span class="badge bg-w">$'+fmt(ip)+'</span>':'—'}</td>
+        <td>
+          <button class="btn btn-success btn-xs" onclick="abrirPago(${pre.id})"><i class="fas fa-check"></i> Pagar</button>
+          <button class="btn btn-outline btn-xs" onclick="verTodasCuotas(${pre.id})" style="margin-left:3px"><i class="fas fa-list"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const tbVenc=id('tbl-cob-venc').querySelector('tbody');
+  tbVenc.innerHTML=venc.length?venc.map(c=>{
+    const dias=difD(c.fechaVence,h);
+    const mora=c.total*(S.cfg.moratoria/100)*Math.ceil(dias/30);
+    const pre=S.prestamos.find(x=>x.id===c.pid);
+    const ip=pre?pre.interesesPendientes||0:0;
+    return `<tr>
+      <td><b>${c.cliNom}</b></td>
+      <td>#${c.pid}</td>
+      <td>${c.numero}</td>
+      <td>${fmtF(c.fechaVence)}</td>
+      <td class="mono">$${fmt(c.total)}</td>
+      <td><span class="badge bg-r">${dias}d</span></td>
+      <td class="mono text-r">$${fmt(mora)}</td>
+      <td class="mono ${ip>0?'text-w':''}">${ip>0?'$'+fmt(ip):'—'}</td>
+      <td><button class="btn btn-success btn-xs" onclick="abrirPago(${c.pid})"><i class="fas fa-money-check-alt"></i></button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="9"><div class="empty"><i class="fas fa-smile"></i><p>Sin mora</p></div></tr>`;
+
+const tbH = id('tbl-cob-hist').querySelector('tbody');
+tbH.innerHTML = pags.length ? [...pags].reverse().map(pg => `
+  <tr>
+    <td>${pg.clienteNombre}</td>
+    <td>#${pg.prestamoId}</td>
+    <td>${pg.numCuota}</td>
+    <td>${fmtF(pg.fechaPago)}</td>
+    <td class="mono">$${fmt(pg.monto)}</td>
+    <td class="mono text-g">$${fmt(pg.capital || 0)}</td>
+    <td class="mono text-w">$${fmt(pg.intereses || 0)}</td>
+    <td class="mono ${(pg.intPendienteQuedo || 0) > 0 ? 'text-w' : 'text-m'}">${(pg.intPendienteQuedo || 0) > 0 ? '$' + fmt(pg.intPendienteQuedo) : '—'}</td>
+    <td>${pg.metodo || '—'}</td>
+    <td><span class="badge bg-p">${pg.tipoPago || '—'}</span></td>
+    <td><button class="btn btn-warning btn-xs" onclick="editPayment(${pg.id})"><i class="fas fa-edit"></i></button></td>
+   `).join('') : '<tr><td colspan="11"><div class="empty"><i class="fas fa-history"></i><p>Sin historial</p></div></tr>';
+}
+
+window.abrirPago = function(pid) {
+  const p=S.prestamos.find(x=>x.id===pid); if (!p) return;
+  const ip = p.interesesPendientes || 0;
+  let monto=0, det='';
+
+  if (p.tipo==='rotativo') {
+    const cuotaNum=(p.numCuota||0)+1;
+    const esQ2=p.frecuencia==='quincenal'&&cuotaNum%2===0;
+    const intPeriodo=roundM(p.saldo*tasaP(p.interes,p.frecuencia));
+    const abQ=esQ2&&p.abonoCapital>0?roundM(Math.min(p.abonoCapital,p.saldo)):0;
+    monto=intPeriodo+abQ;  // NO se incluye ip automáticamente
+    det=`Interés del período $${fmt(intPeriodo)}${abQ>0?' + Abono $'+fmt(abQ):''}${ip>0?' (Int. pendientes aparte)':''}`;
+    id('pago-max-int').textContent='$'+fmt(intPeriodo+ip);
+    id('pago-max-cap').textContent='$'+fmt(p.saldo);
+  } else {
+    const pend=(p.cuotas||[]).filter(c=>c.estado==='pendiente').sort((a,b)=>a.numero-b.numero);
+    if (pend.length){
+      monto=pend[0].total; // NO se incluye ip automáticamente
+      det=(pend[0].etiqueta||`Cuota #${pend[0].numero}`)+(ip>0?` (Int. pendientes aparte: $${fmt(ip)})`:'');
+    } else if (ip>0) { det=`Solo intereses pendientes`; monto=0; }
+    const totInt=pend.reduce((a,c)=>a+c.interes,0);
+    const totCap=pend.reduce((a,c)=>a+c.capital,0);
+    id('pago-max-int').textContent='$'+fmt(totInt+ip);
+    id('pago-max-cap').textContent='$'+fmt(totCap);
+  }
+
+  id('pago-pid').value=p.id;
+  id('pago-cli').value=p.clienteNombre;
+  id('pago-num').value='#'+p.id;
+  id('pb-saldo').textContent='$'+fmt(p.saldo);
+  id('pb-monto').textContent='$'+fmt(monto);
+  id('pb-det').textContent=det;
+  id('pago-fecha').value=hoy();
+  id('pago-met').value='efectivo';
+  id('pago-ref').value='';
+  id('div-abono-extra').style.display='none';
+  id('div-personalizado').style.display='none';
+  id('div-intpendientes').style.display='none';
+  id('div-sumar-int').style.display='none';
+  id('pago-extra').value='';
+  id('pago-int').value=''; id('pago-cap').value='';
+  id('pago-intpend-monto').value=ip||'';
+  id('pago-max-intpend').textContent='$'+fmt(ip);
+  id('tp-cuota').checked=true;
+
+  const ipBox = id('pb-intpend-box');
+  if (ip > 0) {
+    ipBox.style.display = 'flex';
+    id('pb-intpend-val').textContent = '$'+fmt(ip);
+  } else {
+    ipBox.style.display = 'none';
+  }
+
+  openM('m-pago');
+};
+
+function confPago() {
+  const pid=+V('pago-pid');
+  const p=S.prestamos.find(x=>x.id===pid); if (!p) return;
+  const tp=document.querySelector('input[name="tp"]:checked')?.value;
+  const fecha=V('pago-fecha'), metodo=V('pago-met'), ref=V('pago-ref');
+  if (!tp) return Swal.fire('Error','Seleccione opción de pago','error');
+
+  let monto=0, cap=0, int=0, numC=0, desc='';
+  let intPendAntesDelPago = p.interesesPendientes || 0;
+  let intPendQuedo = intPendAntesDelPago;
+
+  const valManual = v => Math.max(0, +v||0);
+
+  // Opción especial: sumar intereses pendientes al capital
+  if (tp === 'sumar_int_capital') {
+    if (!id('chk-sumar-confirm').checked) return Swal.fire('Confirmación','Debe marcar la casilla de confirmación','warning');
+    if (intPendAntesDelPago <= 0) return Swal.fire('Info','No hay intereses pendientes para sumar','info');
+    // Sumar al capital
+    p.saldo += intPendAntesDelPago;
+    p.monto += intPendAntesDelPago;  // actualizamos monto total original (histórico)
+    p.interesesPendientes = 0;
+    // Recalcular cuotas si es amortizable
+    if (p.tipo === 'amortizable' && p.cuotas) {
+      // Resetear estado de cuotas pendientes
+      const pagadas = p.cuotas.filter(c=>c.estado==='pagado');
+      const pendientes = p.cuotas.filter(c=>c.estado!=='pagado');
+      // Re-generar desde cero
+      genCuotas(p);
+      // Marcar como pagadas las que ya estaban pagadas
+      pagadas.forEach(pg=>{
+        const cuota = p.cuotas.find(c=>c.numero===pg.numero);
+        if (cuota) cuota.estado='pagado';
+      });
+      // recalcular saldo
+      p.saldo = p.cuotas.filter(c=>c.estado!=='pagado').reduce((a,c)=>a+c.capital,0);
+    }
+    // Registrar en auditoría como una refinanciación (no un pago)
+    audit('credito', `Intereses pendientes $${fmt(intPendAntesDelPago)} sumados al capital del crédito #${pid}. Nuevo saldo: $${fmt(p.saldo)}`, 'credito');
+    save(); upd(); closeM('m-pago');
+    Swal.fire('Éxito', `Intereses pendientes sumados al capital. Nuevo saldo: $${fmt(p.saldo)}`, 'success');
+    return;
+  }
+
+  if (p.tipo==='rotativo') {
+    const cuotaNum=(p.numCuota||0)+1;
+    const esQ2=p.frecuencia==='quincenal'&&cuotaNum%2===0;
+    const intPeriodo=roundM(p.saldo*tasaP(p.interes,p.frecuencia));
+    const abQ=esQ2&&p.abonoCapital>0?roundM(Math.min(p.abonoCapital,p.saldo)):0;
+    numC=cuotaNum;
+
+    if (tp==='cuota') {
+      int = intPeriodo; cap = abQ; monto = intPeriodo + abQ;
+      // NO tocamos interesesPendientes
+      intPendQuedo = intPendAntesDelPago; // se mantienen
+      p.saldo = Math.max(0, p.saldo - abQ);
+      desc = `${esQ2?'2ª':'1ª'} quincena — Int $${fmt(intPeriodo)}${abQ>0?' + Cap $'+fmt(abQ):''}`;
+    }
+    else if (tp==='abono') {
+      const ex=valManual(V('pago-extra'));
+      if(ex<=0||ex>p.saldo) return Swal.fire('Error','Monto de abono inválido','error');
+      int=intPeriodo; cap=abQ+ex; monto=intPeriodo+cap;
+      p.saldo=Math.max(0,p.saldo-cap);
+      intPendQuedo = intPendAntesDelPago;
+      desc=`Int $${fmt(intPeriodo)} + abono extra $${fmt(ex)}`;
+    }
+    else if (tp==='cancelar') {
+      int=intPeriodo; cap=p.saldo; monto=intPeriodo+cap;
+      p.saldo=0; p.estado='pagado';
+      intPendQuedo = 0; // al cancelar, los intereses pendientes se consideran perdonados (o podrían cobrarse, pero se dejan en 0)
+      p.interesesPendientes = 0;
+      desc='Cancelación total';
+    }
+    else if (tp==='intpendientes') {
+      if (intPendAntesDelPago <= 0) return Swal.fire('Info','No hay intereses pendientes acumulados','info');
+      const pagarIP = valManual(V('pago-intpend-monto'));
+      if (pagarIP<=0||pagarIP>intPendAntesDelPago) return Swal.fire('Error','Monto inválido para intereses pendientes','error');
+      int=pagarIP; cap=0; monto=pagarIP;
+      p.interesesPendientes = Math.max(0, intPendAntesDelPago - pagarIP);
+      intPendQuedo = p.interesesPendientes;
+      desc=`Pago intereses pendientes $${fmt(pagarIP)}`;
+    }
+    else if (tp==='personalizado') {
+      const intUsr = valManual(V('pago-int'));
+      const capUsr = valManual(V('pago-cap'));
+      if (capUsr > p.saldo) return Swal.fire('Error','No puede pagar más capital del saldo','error');
+      int = intUsr; cap = capUsr; monto = intUsr + capUsr;
+      // No se afectan los intereses pendientes acumulados, solo se paga interés del período según lo que elija
+      // Si paga menos del interés del período, la diferencia se añade a intereses pendientes
+      let intPeriodoPagado = Math.min(intUsr, intPeriodo);
+      let intPeriodoNoPagado = intPeriodo - intPeriodoPagado;
+      p.interesesPendientes = intPendAntesDelPago + intPeriodoNoPagado;
+      intPendQuedo = p.interesesPendientes;
+      p.saldo = Math.max(0, p.saldo - capUsr);
+      desc = `Personalizado — Int pagado $${fmt(intUsr)}, Cap $${fmt(capUsr)}${intPeriodoNoPagado>0?', Int período no pagado $'+fmt(intPeriodoNoPagado):''}${intPendQuedo>0?', Pend. queda $'+fmt(intPendQuedo):''}`;
+    }
+
+    if (p.estado!=='pagado') {
+      p.numCuota=cuotaNum;
+      const fp=new Date(fecha+'T12:00:00');
+      if(p.frecuencia==='diario')         fp.setDate(fp.getDate()+1);
+      else if(p.frecuencia==='semanal')   fp.setDate(fp.getDate()+7);
+      else if(p.frecuencia==='quincenal') fp.setDate(fp.getDate()+15);
+      else                                fp.setMonth(fp.getMonth()+1);
+      p.proximoPago=fp.toISOString().split('T')[0];
+    }
+  } else { // AMORTIZABLE
+    const pend=(p.cuotas||[]).filter(c=>c.estado==='pendiente').sort((a,b)=>a.numero-b.numero);
+    if (!pend.length && intPendAntesDelPago<=0) return Swal.fire('Error','Sin cuotas ni intereses pendientes','error');
+
+    if (tp==='intpendientes') {
+      if (intPendAntesDelPago<=0) return Swal.fire('Info','No hay intereses pendientes','info');
+      const pagarIP = valManual(V('pago-intpend-monto'));
+      if (pagarIP<=0||pagarIP>intPendAntesDelPago) return Swal.fire('Error','Monto inválido','error');
+      int=pagarIP; cap=0; monto=pagarIP; numC=pend.length?pend[0].numero:0;
+      p.interesesPendientes = Math.max(0, intPendAntesDelPago - pagarIP);
+      intPendQuedo = p.interesesPendientes;
+      desc=`Pago intereses pendientes $${fmt(pagarIP)}`;
+    }
+    else {
+      if (!pend.length) return Swal.fire('Error','Sin cuotas pendientes','error');
+      const prox=pend[0]; numC=prox.numero;
+
+      if (tp==='cuota') {
+        monto=prox.total; int=prox.interes; cap=prox.capital;
+        prox.estado='pagado'; p.saldo=Math.max(0,p.saldo-cap);
+        // No tocamos intereses pendientes acumulados
+        intPendQuedo = intPendAntesDelPago;
+        desc=(prox.etiqueta||`Cuota #${prox.numero}`)+(intPendAntesDelPago>0?` (Int. pendientes aparte: $${fmt(intPendAntesDelPago)})`:'');
+      }
+      else if (tp==='abono') {
+        const ex=valManual(V('pago-extra'));
+        if(ex<=0||ex>p.saldo) return Swal.fire('Error','Monto inválido','error');
+        monto=prox.total+ex; int=prox.interes; cap=prox.capital+ex;
+        prox.estado='pagado'; p.saldo=Math.max(0,p.saldo-cap);
+        intPendQuedo = intPendAntesDelPago;
+        desc=`Cuota #${prox.numero} + abono extra $${fmt(ex)}`;
+      }
+      else if (tp==='cancelar') {
+        monto=pend.reduce((a,c)=>a+c.total,0);
+        int=pend.reduce((a,c)=>a+c.interes,0);
+        cap=pend.reduce((a,c)=>a+c.capital,0);
+        pend.forEach(c=>c.estado='pagado'); p.saldo=0; p.estado='pagado';
+        p.interesesPendientes=0; intPendQuedo=0;
+        desc='Cancelación total';
+      }
+      else if (tp==='vencidas') {
+        const vencidas=pend.filter(c=>c.fechaVence<hoy());
+        if (!vencidas.length) return Swal.fire('Info','No hay cuotas vencidas','info');
+        let moraTotal=0;
+        vencidas.forEach(c=>{ const dias=difD(c.fechaVence,fecha); if(dias>0) moraTotal+=roundM(c.total*(S.cfg.moratoria/100)*Math.ceil(dias/30)); });
+        int=vencidas.reduce((a,c)=>a+c.interes,0)+moraTotal;
+        cap=vencidas.reduce((a,c)=>a+c.capital,0);
+        monto=int+cap;
+        vencidas.forEach(c=>c.estado='pagado'); p.saldo=Math.max(0,p.saldo-cap);
+        intPendQuedo = intPendAntesDelPago; // se mantienen
+        desc=`${vencidas.length} cuota(s) vencidas + mora $${fmt(moraTotal)}`;
+      }
+      else if (tp==='personalizado') {
+        const intUsr = valManual(V('pago-int'));
+        const capUsr = valManual(V('pago-cap'));
+        if (capUsr > prox.capital) return Swal.fire('Error','No puede pagar más capital del debido en esta cuota','error');
+        // Ajuste: lo que no se pague de interés de esta cuota se suma a intereses pendientes
+        let intPeriodoNoPagado = prox.interes - intUsr;
+        if (intPeriodoNoPagado < 0) intPeriodoNoPagado = 0;
+        p.interesesPendientes = intPendAntesDelPago + intPeriodoNoPagado;
+        intPendQuedo = p.interesesPendientes;
+        prox.capital -= capUsr;
+        prox.interes = 0; // se paga total o parcial, lo que no se paga pasa a pendientes
+        prox.total = prox.capital + prox.interes;
+        cap=capUsr; int=intUsr; monto=intUsr+capUsr;
+        p.saldo = Math.max(0, p.saldo - capUsr);
+        if (prox.total <= 0) { prox.estado='pagado'; if (pend.length>1) p.proximoPago=pend[1].fechaVence; }
+        else { prox.estado='pendiente'; p.proximoPago=prox.fechaVence; }
+        desc=`Pago parcial cuota #${prox.numero} — Cap $${fmt(capUsr)}, Int $${fmt(intUsr)}${intPeriodoNoPagado>0?', Int período no pagado $'+fmt(intPeriodoNoPagado):''}${intPendQuedo>0?', Pend. queda $'+fmt(intPendQuedo):''}`;
+      }
+    }
+  }
+
+  if (p.saldo<=0 && (p.interesesPendientes||0)<=0) p.estado='pagado';
+
+  const pg={
+    id:S.ids.pg++, prestamoId:p.id, clienteId:p.clienteId, clienteNombre:p.clienteNombre,
+    numCuota:numC, monto, capital:cap, intereses:int,
+    intPendienteAntes: intPendAntesDelPago,
+    intPendienteQuedo: intPendQuedo,
+    tipoPago:tp, metodo, referencia:ref, fechaPago:fecha, estado:'pagado'
+  };
+  S.pagos.push(pg);
+  audit('pago',`Pago: ${desc} — $${fmt(monto)} — ${p.clienteNombre}${intPendQuedo>0?' — Int.Pend quedó $'+fmt(intPendQuedo):''}`, 'pago');
+  save(); upd(); closeM('m-pago');
+
+  Swal.fire({
+    icon:'success', title:'¡Pago registrado!',
+    html:`$${fmt(monto)}<br><small>${desc}</small>${intPendQuedo>0?`<br><span style="color:var(--w);font-weight:700">⚠ Int. pendientes quedan: $${fmt(intPendQuedo)}</span>`:''}`,
+    showCancelButton:true, confirmButtonText:'<i class="fas fa-receipt"></i> Comprobante', cancelButtonText:'Cerrar'
+  }).then(r=>{ if(r.isConfirmed) printComp(pg.id); });
+}
+
+window.editPayment = function(paymentId) {
+  const pg = S.pagos.find(x => x.id === paymentId); if (!pg) return;
+  id('edit-pay-id').value      = pg.id;
+  id('edit-pay-monto').value   = pg.monto;
+  id('edit-pay-capital').value = pg.capital || 0;
+  id('edit-pay-interes').value = pg.intereses || 0;
+  id('edit-pay-fecha').value   = pg.fechaPago;
+  id('edit-pay-metodo').value  = pg.metodo || 'efectivo';
+  id('edit-pay-ref').value     = pg.referencia || '';
+  openM('m-editpago');
+};
+
+function saveEditPayment() {
+  const pgid = +id('edit-pay-id').value;
+  const pg = S.pagos.find(x => x.id === pgid); if (!pg) return;
+  const newMonto   = +id('edit-pay-monto').value;
+  const newCapital = +id('edit-pay-capital').value;
+  const newInteres = +id('edit-pay-interes').value;
+  const newFecha   = id('edit-pay-fecha').value;
+  const newMetodo  = id('edit-pay-metodo').value;
+  const newRef     = id('edit-pay-ref').value;
+  if (newMonto < 0 || newCapital < 0 || newInteres < 0) return Swal.fire('Error', 'Valores negativos no permitidos', 'error');
+  pg.monto=newMonto; pg.capital=newCapital; pg.intereses=newInteres;
+  pg.fechaPago=newFecha; pg.metodo=newMetodo; pg.referencia=newRef;
+  audit('pago', `Pago #${pg.id} EDITADO`, 'pago');
+  save(); upd(); closeM('m-editpago');
+  Swal.fire('Actualizado', 'El pago ha sido modificado', 'success');
+}
+
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.name === 'tp') {
+    const val = e.target.value;
+    id('div-abono-extra').style.display    = val==='abono'         ? 'block' : 'none';
+    id('div-personalizado').style.display  = val==='personalizado' ? 'block' : 'none';
+    id('div-intpendientes').style.display  = val==='intpendientes' ? 'block' : 'none';
+    id('div-sumar-int').style.display      = val==='sumar_int_capital' ? 'block' : 'none';
+  }
+});
+
+window.printComp = function(pgid) {
+  const pg = S.pagos.find(x => x.id === pgid); if (!pg) return;
+  const pre = S.prestamos.find(x => x.id === pg.prestamoId);
+  const cli = pre ? S.clientes.find(c=>c.id===pre.clienteId) : null;
+  const saldoR   = pre ? pre.saldo : 0;
+  const intPendR = pre ? (pre.interesesPendientes||0) : 0;
+  const cuotasR  = pre?.cuotas ? pre.cuotas.filter(c=>c.estado==='pendiente').length : 0;
+  const ipAntes  = pg.intPendienteAntes || 0;
+  const ipQuedo  = pg.intPendienteQuedo || 0;
+
+  const w = window.open('', '_blank', 'width=420,height=680');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Comprobante #${pg.id}</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Arial,sans-serif;background:#fff}
+    .t{width:360px;margin:0 auto;padding:20px}
+    .hd{text-align:center;padding-bottom:14px;border-bottom:2px dashed #ccc;margin-bottom:14px}
+    .lg{background:linear-gradient(135deg,#4C1D95,#6C3FC5,#8B5CF6);border-radius:14px;padding:14px;margin-bottom:10px}
+    .lg h1{color:#fff;font-size:1.4rem;font-weight:900;letter-spacing:-1px}
+    .lg p{color:rgba(255,255,255,.75);font-size:.72rem;margin-top:2px}
+    .lg-sub{font-size:.65rem;color:rgba(255,255,255,.5);margin-top:1px}
+    .ok{background:#dcfce7;color:#15803d;padding:4px 14px;border-radius:20px;font-weight:700;font-size:.8rem;display:inline-block;margin-bottom:6px;border:1px solid #86efac}
+    .comp-num{font-size:.78rem;color:#666;font-weight:700}
+    .comp-date{font-size:.7rem;color:#999;margin-top:2px}
+    .sec{margin-bottom:12px;padding:0 2px}
+    .sec-t{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:#7C3AED;font-weight:700;margin-bottom:7px;padding:4px 0;border-bottom:2px solid #EDE9FE;display:flex;align-items:center;gap:5px}
+    .row{display:flex;justify-content:space-between;padding:3px 0;font-size:.8rem}
+    .lbl{color:#666}.val{font-weight:700;text-align:right}
+    .tot{background:linear-gradient(135deg,#F3E8FF,#EDE9FE);border:1px solid #C4B5FD;border-radius:10px;padding:12px;margin:12px 0;text-align:center}
+    .tot .tl{font-size:.68rem;text-transform:uppercase;color:#6C3FC5;font-weight:700;letter-spacing:.5px}
+    .tot .am{font-size:2rem;font-weight:900;font-family:'Courier New',monospace;color:#4C1D95;line-height:1.1;margin-top:2px}
+    .desglose{background:#F8F5FF;border-radius:8px;padding:10px;margin:8px 0;border:1px solid #E5DFF7}
+    .desglose .row{font-size:.78rem;padding:2px 0}
+    .desglose .row .val.cap{color:#059669}
+    .desglose .row .val.int{color:#D97706}
+    .pend-box{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.3);border-radius:8px;padding:9px 11px;margin:8px 0}
+    .pend-box .pt{font-size:.7rem;color:#D97706;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+    .pend-box .pr{display:flex;justify-content:space-between;font-size:.79rem}
+    .pend-box .pr .val{font-weight:700;font-family:'Courier New',monospace;color:#D97706}
+    .saldo-box{background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:9px 11px;margin:8px 0}
+    .saldo-box .row .val{color:#C2410C;font-family:'Courier New',monospace}
+    .pagado-box{background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:9px 11px;text-align:center;font-weight:700;color:#166534;font-size:.88rem;margin:8px 0}
+    .ft{text-align:center;padding-top:12px;border-top:2px dashed #ccc;margin-top:12px;font-size:.68rem;color:#999;line-height:1.8}
+    .ft b{font-size:.8rem;color:#6C3FC5;display:block;margin-bottom:3px}
+    .noprt{text-align:center;padding:14px;background:#f5f3ff;border-top:1px solid #C4B5FD}
+    @media print{.noprt{display:none!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  </style></head><body>
+  <div class="t">
+    <div class="hd">
+      <div class="lg">
+        <h1>ROSA POLO</h1>
+        <p>Sistema de Gestión de Préstamos</p>
+        <div class="lg-sub">NIT / RUT: —</div>
+      </div>
+      <div class="ok">✓ PAGO CONFIRMADO</div>
+      <div class="comp-num">Comprobante N° ${pg.id}</div>
+      <div class="comp-date">${new Date().toLocaleString('es-CO')}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">👤 Datos del Cliente</div>
+      ${[
+        ['Cliente', pg.clienteNombre],
+        ['Cédula', cli?.cedula || '—'],
+        ['Teléfono', cli?.telefono || '—'],
+        ['Crédito N°', '#' + pg.prestamoId],
+        ['Cuota N°', pg.numCuota || '—']
+      ].map(r=>`<div class="row"><span class="lbl">${r[0]}</span><span class="val">${r[1]}</span></div>`).join('')}
+    </div>
+
+    <div class="tot">
+      <div class="tl">Total Pagado</div>
+      <div class="am">$${fmt(pg.monto)}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">💰 Desglose del Pago</div>
+      <div class="desglose">
+        <div class="row"><span class="lbl">Capital pagado</span><span class="val cap">$${fmt(pg.capital||0)}</span></div>
+        <div class="row"><span class="lbl">Intereses del período</span><span class="val int">$${fmt(Math.max(0,(pg.intereses||0)-ipAntes))}</span></div>
+        ${ipAntes>0?`<div class="row"><span class="lbl">Int. pendientes cobrados</span><span class="val int">$${fmt(Math.min(ipAntes,(pg.intereses||0)))}</span></div>`:''}
+        <div class="row" style="border-top:1px solid #E5DFF7;margin-top:4px;padding-top:4px;font-weight:700">
+          <span class="lbl">Total</span><span class="val" style="color:#4C1D95;font-family:'Courier New',monospace">$${fmt(pg.monto)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">📋 Información del Pago</div>
+      ${[
+        ['Fecha', fmtF(pg.fechaPago)],
+        ['Método', pg.metodo||'Efectivo'],
+        ['Tipo', pg.tipoPago||'—'],
+        ['Referencia', pg.referencia||'—']
+      ].map(r=>`<div class="row"><span class="lbl">${r[0]}</span><span class="val">${r[1]}</span></div>`).join('')}
+    </div>
+
+    ${ipQuedo > 0 ? `
+    <div class="pend-box">
+      <div class="pt">⚠ Intereses Pendientes Restantes</div>
+      <div class="pr"><span>Quedaron sin cobrar:</span><span class="val">$${fmt(ipQuedo)}</span></div>
+      <div style="font-size:.68rem;color:#D97706;margin-top:4px">Se acumularán al próximo pago</div>
+    </div>` : ''}
+
+    ${saldoR > 0 ? `
+    <div class="saldo-box">
+      <div class="row"><span class="lbl">Saldo capital pendiente</span><span class="val">$${fmt(saldoR)}</span></div>
+      ${cuotasR>0?`<div class="row"><span class="lbl">Cuotas restantes</span><span class="val">${cuotasR}</span></div>`:''}
+      ${pre?.proximoPago?`<div class="row"><span class="lbl">Próximo vencimiento</span><span class="val">${fmtF(pre.proximoPago)}</span></div>`:''}
+    </div>` : `<div class="pagado-box">🎉 ¡Crédito totalmente cancelado!</div>`}
+
+    <div class="ft">
+      <b>¡Gracias por su pago puntual!</b>
+      Conserve este comprobante como soporte.<br>
+      Rosa Polo — Sistema de Gestión de Préstamos<br>
+      <span style="font-size:.6rem">Generado: ${new Date().toLocaleString('es-CO')}</span>
+    </div>
+  </div>
+  <div class="noprt">
+    <button onclick="window.print()" style="background:linear-gradient(135deg,#6C3FC5,#8B5CF6);color:#fff;border:none;padding:10px 24px;border-radius:9px;font-weight:700;cursor:pointer;margin-right:8px;font-size:.9rem">🖨️ Imprimir</button>
+    <button onclick="window.close()" style="background:#EDE9FE;color:#4C1D95;border:none;padding:10px 18px;border-radius:9px;cursor:pointer;font-weight:600">Cerrar</button>
+  </div>
+  </body></html>`;
+
+  w.document.write(html);
+  w.document.close();
+};
+
+window.pdfPre = function(pid) {
+  const p=S.prestamos.find(x=>x.id===pid);
+  if (!p||typeof window.jspdf==='undefined') return Swal.fire('Error','Librería PDF no disponible','error');
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const cli = S.clientes.find(c=>c.id===p.clienteId);
+  const pags=S.pagos.filter(pg=>pg.prestamoId===pid&&pg.estado==='pagado');
+  const ip=p.interesesPendientes||0;
+  const pageW=210;
+
+  doc.setFillColor(76,29,149);
+  doc.rect(0,0,pageW,30,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(20); doc.setFont('helvetica','bold');
+  doc.text('ROSA POLO',14,13);
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text('Sistema de Gestión de Préstamos',14,19);
+  doc.setFontSize(8);
+  doc.text(`Fecha de generación: ${new Date().toLocaleDateString('es-CO')}`,14,25);
+  doc.text(`Crédito #${p.id}`,pageW-14,25,{align:'right'});
+
+  doc.setTextColor(76,29,149);
+  doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text('ESTADO DE CRÉDITO',14,40);
+  doc.setFillColor(139,92,246);
+  doc.rect(14,42,pageW-28,0.8,'F');
+
+  let y=48;
+  const boxes=[
+    {l:'Monto Original',v:'$'+fmt(p.monto),c:[108,63,197]},
+    {l:'Saldo Capital',v:'$'+fmt(p.saldo),c:[220,38,38]},
+    {l:'Int. Pendientes',v:'$'+fmt(ip),c:ip>0?[217,119,6]:[107,114,128]},
+    {l:'Total Pagado',v:'$'+fmt(pags.reduce((a,pg)=>a+pg.monto,0)),c:[5,150,105]}
+  ];
+  const boxW=(pageW-28)/4-3;
+  boxes.forEach((b,i)=>{
+    const bx=14+i*(boxW+4);
+    doc.setFillColor(...b.c.map(v=>Math.round(v*0.08+255*0.92)));
+    doc.roundedRect(bx,y,boxW,18,2,2,'F');
+    doc.setFillColor(...b.c);
+    doc.roundedRect(bx,y,boxW,2.5,1,1,'F');
+    doc.setTextColor(...b.c);
+    doc.setFontSize(6); doc.setFont('helvetica','bold');
+    doc.text(b.l.toUpperCase(),bx+boxW/2,y+7,{align:'center'});
+    doc.setFontSize(9); doc.setFont('helvetica','bold');
+    doc.text(b.v,bx+boxW/2,y+14,{align:'center'});
+  });
+  y+=24;
+
+  doc.setTextColor(76,29,149);
+  doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('INFORMACIÓN DEL CRÉDITO',14,y);
+  y+=4;
+  doc.setFillColor(240,237,248);
+  doc.rect(14,y,pageW-28,0.5,'F');
+  y+=4;
+
+  const infoRows=[
+    ['Cliente',p.clienteNombre,'Cédula',cli?.cedula||'—'],
+    ['Teléfono',cli?.telefono||'—','Email',cli?.email||'—'],
+    ['Empresa',cli?.empresa||'—','Ingresos',cli?'$'+fmt(cli.ingresos):'—'],
+    ['Tipo de crédito',p.tipo,'Frecuencia',p.frecuencia],
+    ['Interés mensual',p.interes+'%','Fecha inicio',fmtF(p.fechaInicio)],
+    ['Próximo vencimiento',fmtF(p.proximoPago),'Estado',p.estado.toUpperCase()],
+    ['Abono capital',p.abonoCapital>0?'$'+fmt(p.abonoCapital):'Sin abono','Días mora',p.diasMora>0?p.diasMora+'d':'0d'],
+    ['Garantías',(p.garantias||[]).join(', '),'Notas',p.notas||'—']
+  ];
+
+  doc.setFontSize(7.5);
+  const colW=(pageW-28)/4;
+  infoRows.forEach((row,idx)=>{
+    if (idx%2===0) { doc.setFillColor(248,245,255); doc.rect(14,y-1,pageW-28,5.5,'F'); }
+    doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+    doc.text(row[0]+':',15,y+3);
+    doc.setFont('helvetica','bold'); doc.setTextColor(30,27,46);
+    doc.text(String(row[1]).substring(0,32),15+colW,y+3);
+    if(row[2]) {
+      doc.setFont('helvetica','normal'); doc.setTextColor(107,114,128);
+      doc.text(row[2]+':',15+colW*2,y+3);
+      doc.setFont('helvetica','bold'); doc.setTextColor(30,27,46);
+      doc.text(String(row[3]).substring(0,28),15+colW*3,y+3);
+    }
+    y+=5.5;
+  });
+  y+=4;
+
+  if (ip>0) {
+    doc.setFillColor(255,247,237);
+    doc.roundedRect(14,y,pageW-28,12,2,2,'F');
+    doc.setFillColor(217,119,6);
+    doc.roundedRect(14,y,3,12,1,1,'F');
+    doc.setTextColor(217,119,6);
+    doc.setFontSize(8); doc.setFont('helvetica','bold');
+    doc.text('⚠ INTERESES PENDIENTES ACUMULADOS: $'+fmt(ip),19,y+5);
+    doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text('Estos intereses no fueron pagados en períodos anteriores y se cobrarán en el próximo pago.',19,y+10);
+    y+=16;
+  }
+
+  if (p.cuotas && p.cuotas.length) {
+    if (y > 230) { doc.addPage(); y=15; }
+    doc.setTextColor(76,29,149);
+    doc.setFontSize(10); doc.setFont('helvetica','bold');
+    doc.text('PLAN DE CUOTAS',14,y); y+=6;
+    doc.autoTable({
+      startY:y,
+      head:[['#','Vencimiento','Descripción','Capital','Interés','Total','Estado']],
+      body:p.cuotas.map(c=>[c.numero, fmtF(c.fechaVence), (c.etiqueta||'').substring(0,30), '$'+fmt(c.capital), '$'+fmt(c.interes), '$'+fmt(c.total), c.estado==='pagado'?'✓ Pagada':'Pendiente']),
+      headStyles:{fillColor:[76,29,149],fontSize:7,textColor:255,fontStyle:'bold'},
+      bodyStyles:{fontSize:6.5},
+      alternateRowStyles:{fillColor:[248,245,255]},
+      columnStyles:{
+        0:{cellWidth:10},1:{cellWidth:22},2:{cellWidth:55},
+        3:{cellWidth:22,halign:'right'},4:{cellWidth:22,halign:'right'},
+        5:{cellWidth:22,halign:'right'},6:{cellWidth:18,halign:'center'}
+      },
+      didParseCell: (data)=>{
+        if(data.section==='body'&&data.column.index===6){
+          if(data.cell.text[0]==='✓ Pagada') data.cell.styles.textColor=[5,150,105];
+          else data.cell.styles.textColor=[37,99,235];
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+  }
+
+  if (pags.length) {
+    if (y > 220) { doc.addPage(); y=15; }
+    doc.setTextColor(76,29,149);
+    doc.setFontSize(10); doc.setFont('helvetica','bold');
+    doc.text('HISTORIAL DE PAGOS',14,y); y+=6;
+    doc.autoTable({
+      startY:y,
+      head:[['Cuota','Fecha','Total','Capital','Intereses','Int.Pend.Quedó','Tipo','Método']],
+      body:pags.map(pg=>[
+        pg.numCuota, fmtF(pg.fechaPago),
+        '$'+fmt(pg.monto), '$'+fmt(pg.capital||0), '$'+fmt(pg.intereses||0),
+        (pg.intPendienteQuedo||0)>0?'$'+fmt(pg.intPendienteQuedo):'—',
+        pg.tipoPago||'—', pg.metodo||'—'
+      ]),
+      headStyles:{fillColor:[5,150,105],fontSize:7,textColor:255,fontStyle:'bold'},
+      bodyStyles:{fontSize:6.5},
+      alternateRowStyles:{fillColor:[240,253,244]},
+      columnStyles:{
+        2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}
+      },
+      didParseCell:(data)=>{
+        if(data.section==='body'&&data.column.index===5&&data.cell.text[0]!=='—'){
+          data.cell.styles.textColor=[217,119,6];
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+  }
+
+  if (y > 240) { doc.addPage(); y=15; }
+  doc.setTextColor(76,29,149);
+  doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('RESUMEN FINANCIERO',14,y); y+=6;
+  const tInt=pags.reduce((a,pg)=>a+(pg.intereses||0),0);
+  const tCap=pags.reduce((a,pg)=>a+(pg.capital||0),0);
+  const tPag=pags.reduce((a,pg)=>a+pg.monto,0);
+  doc.autoTable({
+    startY:y,
+    head:[['Concepto','Valor']],
+    body:[
+      ['Monto original del crédito','$'+fmt(p.monto)],
+      ['Total pagado por el cliente','$'+fmt(tPag)],
+      ['Intereses cobrados','$'+fmt(tInt)],
+      ['Capital amortizado','$'+fmt(tCap)],
+      ['Saldo capital vigente','$'+fmt(p.saldo)],
+      ['Intereses pendientes acumulados',ip>0?'$'+fmt(ip):'$0.00'],
+      ['Estado del crédito',p.estado.toUpperCase()],
+    ],
+    headStyles:{fillColor:[76,29,149],textColor:255,fontSize:8,fontStyle:'bold'},
+    bodyStyles:{fontSize:8},
+    alternateRowStyles:{fillColor:[248,245,255]},
+    columnStyles:{1:{halign:'right',fontStyle:'bold'}},
+    didParseCell:(data)=>{
+      if(data.section==='body'){
+        if(data.column.index===1&&data.row.index===5&&ip>0) data.cell.styles.textColor=[217,119,6];
+        if(data.column.index===0&&data.row.index===4) data.cell.styles.textColor=[220,38,38];
+        if(data.column.index===1&&data.row.index===4) data.cell.styles.textColor=[220,38,38];
+      }
+    }
+  });
+
+  if (p.extraDisbursements && p.extraDisbursements.length) {
+    y = doc.lastAutoTable.finalY + 8;
+    if (y > 240) { doc.addPage(); y=15; }
+    doc.setTextColor(76,29,149);
+    doc.setFontSize(10); doc.setFont('helvetica','bold');
+    doc.text('HISTORIAL DE SOBRE CRÉDITOS',14,y); y+=6;
+    doc.autoTable({
+      startY:y,
+      head:[['Fecha','Monto','Concepto','Saldo Anterior','Saldo Nuevo']],
+      body:p.extraDisbursements.map(ed=>[fmtF(ed.fecha),'$'+fmt(ed.monto),ed.concepto,'$'+fmt(ed.saldoAnterior),'$'+fmt(ed.saldoNuevo)]),
+      headStyles:{fillColor:[37,99,235],textColor:255,fontSize:7,fontStyle:'bold'},
+      bodyStyles:{fontSize:7},
+      alternateRowStyles:{fillColor:[239,246,255]}
+    });
+  }
+
+  const totalPages=doc.internal.getNumberOfPages();
+  for(let i=1;i<=totalPages;i++){
+    doc.setPage(i);
+    const ph=doc.internal.pageSize.height;
+    doc.setFillColor(240,237,248);
+    doc.rect(0,ph-12,pageW,12,'F');
+    doc.setFontSize(6.5); doc.setTextColor(107,114,128); doc.setFont('helvetica','normal');
+    doc.text('ROSA POLO | Sistema de Gestión de Préstamos | Documento generado el '+new Date().toLocaleString('es-CO'),pageW/2,ph-7,{align:'center'});
+    doc.text(`Página ${i} de ${totalPages}`,pageW-14,ph-7,{align:'right'});
+  }
+
+  doc.save(`credito-${p.id}-${(p.clienteNombre||'').replace(/\s+/g,'_')}.pdf`);
+};
+
+window.pdfCli = function(cid) {
+  if (typeof window.jspdf==='undefined') return Swal.fire('Error','Librería PDF no disponible','error');
+  const {jsPDF}=window.jspdf; const doc=new jsPDF();
+  doc.setFillColor(76,29,149); doc.rect(0,0,210,24,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.setFont('helvetica','bold');
+  if (cid) {
+    const c=S.clientes.find(x=>x.id===cid); if (!c) return;
+    const ps=S.prestamos.filter(p=>p.clienteId===cid);
+    const intPend=ps.filter(p=>p.estado!=='pagado').reduce((a,p)=>a+(p.interesesPendientes||0),0);
+    doc.text('ROSA POLO — Ficha Cliente',14,15);
+    doc.setTextColor(0); doc.setFontSize(9); doc.setFont('helvetica','normal');
+    doc.text(`${c.nombre}  |  CC: ${c.cedula}  |  Tel: ${c.telefono}${intPend>0?'  |  Int.Pend: $'+fmt(intPend):''}`,14,32);
+    if (ps.length) {
+      doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(76,29,149); doc.text('Créditos',14,44);
+      doc.autoTable({ startY:50, head:[['#','Monto','Interés','Frecuencia','Saldo','Int.Pend.','Estado']],
+        body:ps.map(p=>[`#${p.id}`,'$'+fmt(p.monto),p.interes+'%',p.frecuencia,'$'+fmt(p.saldo),(p.interesesPendientes||0)>0?'$'+fmt(p.interesesPendientes):'—',p.estado]),
+        headStyles:{fillColor:[76,29,149]}, styles:{fontSize:8} });
+    }
+    doc.save(`cliente-${c.nombre.replace(/\s+/g,'_')}.pdf`);
+  } else {
+    doc.text('ROSA POLO — Lista de Clientes',14,15);
+    doc.setTextColor(0); doc.setFontSize(9); doc.setFont('helvetica','normal');
+    doc.text(`Total: ${S.clientes.length} clientes — ${new Date().toLocaleDateString('es-CO')}`,14,32);
+    doc.autoTable({ startY:38,
+      head:[['#','Nombre','Cédula','Teléfono','Estado','Saldo Pend.','Int.Pend.']],
+      body:S.clientes.map(c=>{
+        const ps=S.prestamos.filter(p=>p.clienteId===c.id&&p.estado!=='pagado');
+        const saldo=ps.reduce((a,p)=>a+p.saldo,0);
+        const ip=ps.reduce((a,p)=>a+(p.interesesPendientes||0),0);
+        return [`#${c.id}`,c.nombre,c.cedula,c.telefono,c.estado,'$'+fmt(saldo),ip>0?'$'+fmt(ip):'—'];
+      }),
+      headStyles:{fillColor:[76,29,149]}, styles:{fontSize:8} });
+    doc.save(`clientes-${hoy()}.pdf`);
+  }
+};
+
+window.pdfEmb = function(eid) {
+  const e=S.embargos.find(x=>x.id===eid);
+  if (!e||typeof window.jspdf==='undefined') return;
+  const {jsPDF}=window.jspdf; const doc=new jsPDF();
+  doc.setFillColor(76,29,149); doc.rect(0,0,210,24,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(15); doc.setFont('helvetica','bold');
+  doc.text('ROSA POLO — Proceso Jurídico',14,15);
+  doc.setTextColor(0); doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text(`Cliente: ${e.clienteNombre}  |  Crédito: #${e.prestamoId}  |  Etapa: ${ETAPAS[e.etapa]||e.etapa}`,14,32);
+  doc.text(`Inicio: ${fmtF(e.fechaInicio)}  |  Abogado: ${e.abogado||'—'}  |  Juzgado: ${e.juzgado||'—'}`,14,40);
+  if (e.deuda) doc.text(`Deuda: $${fmt(e.deuda)}  |  Radicado: ${e.radicado||'—'}`,14,48);
+  if (e.historial?.length) {
+    doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(76,29,149); doc.text('Historial',14,62);
+    doc.autoTable({ startY:68, head:[['N°','Etapa','Novedad','Fecha']],
+      body:e.historial.map((h,i)=>[i+1,ETAPAS[h.etapa]||h.etapa,h.novedad,`${fmtF(h.fecha)} ${h.hora||''}`]),
+      headStyles:{fillColor:[76,29,149]}, styles:{fontSize:7} });
+  }
+  doc.save(`embargo-${e.id}-${(e.clienteNombre||'').replace(/\s+/g,'_')}.pdf`);
+};
+
+function renderEmbs() {
+  const pre=S.embargos.filter(e=>['prejuridico','demanda'].includes(e.etapa)).length;
+  const jur=S.embargos.filter(e=>['mandamiento','notificacion','embargo','secuestro','remate'].includes(e.etapa)).length;
+  const act=S.embargos.filter(e=>e.etapa==='embargo').length;
+  const res=S.embargos.filter(e=>['resuelto','cancelado'].includes(e.etapa)).length;
+  setT('em-pre',pre);setT('em-jur',jur);setT('em-act',act);setT('em-res',res);
+  const tb=id('tbl-embs').querySelector('tbody');
+  tb.innerHTML=S.embargos.length?S.embargos.map(e=>{
+    const deuda=e.deuda||(S.prestamos.find(p=>p.id===e.prestamoId)?.saldo||0);
+    const activo=!['resuelto','cancelado'].includes(e.etapa);
+    return `<tr>
+      <td><b>#${e.id}</b></td>
+      <td>${e.clienteNombre}</td>
+      <td>#${e.prestamoId}</td>
+      <td><span class="badge ${ETB[e.etapa]||'bg-w'}">${ETAPAS[e.etapa]||e.etapa}</span></td>
+      <td class="mono">$${fmt(deuda)}</td><td>${fmtF(e.fechaInicio)}</td><td>${fmtF(e.updAt)}</td>
+      <td><span class="badge ${activo?'bg-r':'bg-g'}">${activo?'Activo':e.etapa==='resuelto'?'✓ Resuelto':'Cancelado'}</span></td>
+      <td><button class="btn btn-warning btn-xs" onclick="editEmb(${e.id})"><i class="fas fa-edit"></i></button><button class="btn btn-info btn-xs" onclick="pdfEmb(${e.id})"><i class="fas fa-file-pdf"></i></button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="9"><div class="empty"><i class="fas fa-gavel"></i><p>Sin procesos</p></div></tr>`;
+}
+
+function saveEmb() {
+  const eid=V('emb-id');
+  const cliId=+V('emb-cli-id'), pid=+V('emb-pre'), etapa=V('emb-etapa'), nov=V('emb-nov');
+  const cli=S.clientes.find(c=>c.id===cliId);
+  if (!cliId||!pid||!etapa) return Swal.fire('Error','Complete los campos obligatorios','error');
+  if (eid) {
+    const e=S.embargos.find(x=>x.id===+eid); if (!e) return;
+    e.etapa=etapa; e.updAt=hoy(); e.abogado=V('emb-abog'); e.juzgado=V('emb-juzg');
+    e.radicado=V('emb-rad'); e.deuda=+V('emb-deuda')||e.deuda; e.observaciones=V('emb-obs');
+    if (nov){ if(!e.historial)e.historial=[]; e.historial.push({etapa,novedad:nov,fecha:hoy(),hora:new Date().toLocaleTimeString('es-CO')}); }
+    audit('embargo',`Embargo #${e.id} → ${ETAPAS[etapa]}`,'embargo');
+  } else {
+    const n={ id:S.ids.e++, clienteId:cliId, clienteNombre:cli?.nombre||'', prestamoId:pid, etapa, abogado:V('emb-abog'), juzgado:V('emb-juzg'), radicado:V('emb-rad'), deuda:+V('emb-deuda')||0, observaciones:V('emb-obs'), fechaInicio:V('emb-fecha'), updAt:hoy(), historial:nov?[{etapa,novedad:nov,fecha:hoy(),hora:new Date().toLocaleTimeString('es-CO')}]:[] };
+    S.embargos.push(n); audit('embargo',`Nuevo embargo: ${n.clienteNombre} (${ETAPAS[etapa]})`,'embargo');
+  }
+  save(); upd(); closeM('m-embargo');
+  Swal.fire({icon:'success',title:'Guardado',timer:1400,showConfirmButton:false});
+}
+
+window.editEmb = function(eid) {
+  const e=S.embargos.find(x=>x.id===eid); if (!e) return;
+  id('m-emb-title').textContent='Actualizar Proceso';
+  id('emb-id').value=e.id; id('emb-cli-src').value=e.clienteNombre; id('emb-cli-id').value=e.clienteId;
+  const sel=id('emb-pre'); sel.innerHTML=S.prestamos.filter(p=>p.clienteId===e.clienteId).map(p=>`<option value="${p.id}">#${p.id} — $${fmt(p.monto)}</option>`).join(''); sel.value=e.prestamoId;
+  id('emb-etapa').value=e.etapa; id('emb-fecha').value=e.fechaInicio;
+  id('emb-abog').value=e.abogado||''; id('emb-juzg').value=e.juzgado||'';
+  id('emb-rad').value=e.radicado||''; id('emb-deuda').value=e.deuda||'';
+  id('emb-obs').value=e.observaciones||''; id('emb-nov').value='';
+  const hw=id('emb-hist-wrap'), tl=id('emb-tl');
+  const dc={prejuridico:'#D97706',demanda:'#D97706',mandamiento:'#2563EB',notificacion:'#2563EB',embargo:'#DC2626',secuestro:'#DC2626',remate:'#7C3AED',resuelto:'#059669',cancelado:'#6B7280'};
+  if (e.historial?.length) {
+    hw.style.display='block';
+    tl.innerHTML=e.historial.map((h,i)=>`<div class="tl-item"><div class="tl-dot" style="background:${dc[h.etapa]||'#6C3FC5'};color:#fff">${i+1}</div><div class="tl-body"><div class="tl-title">${ETAPAS[h.etapa]||h.etapa}</div><div class="tl-desc">${h.novedad}</div><div class="tl-date">${fmtF(h.fecha)} ${h.hora||''}</div></div></div>`).join('');
+  } else hw.style.display='none';
+  openM('m-embargo');
+};
+
+function renderAudit() {
+  const cont=id('audit-log');
+  if (!S.auditoria.length){cont.innerHTML='<div class="empty"><i class="fas fa-clipboard-list"></i><p>Sin registros</p></div>';return;}
+  const ico={credito:'fa-file-invoice',pago:'fa-money-check-alt',cliente:'fa-user',embargo:'fa-gavel',config:'fa-cog',sistema:'fa-server'};
+  const col={credito:'ico-p',pago:'ico-g',cliente:'ico-b',embargo:'ico-r',config:'ico-w',sistema:'ico-p'};
+  cont.innerHTML=S.auditoria.slice(0,100).map(a=>`<div class="audit-item"><div class="audit-ico ${col[a.tipo]||'ico-p'} stat-ico"><i class="fas ${ico[a.tipo]||'fa-circle'}"></i></div><div class="audit-body"><div class="audit-action">${a.accion}</div><div class="audit-detail">${a.detalle}</div></div><div class="audit-time">${a.fecha}</div></div>`).join('');
+}
+
+function updCfgUI() {
+  id('cfg-cap').value=S.cfg.capital||0; id('cfg-int').value=S.cfg.interes||10;
+  id('cfg-gracia').value=S.cfg.gracia||5; id('cfg-min').value=S.cfg.minimo||50000;
+  id('cfg-mora').value=S.cfg.moratoria||3; id('cfg-frec').value=S.cfg.frec||'quincenal';
+}
+
+window.deleteLoan = function(pid) {
+  const loan = S.prestamos.find(p => p.id === pid); if (!loan) return;
+  Swal.fire({
+    title: `Eliminar crédito #${pid}`,
+    text: `¿Eliminar permanentemente el crédito de ${loan.clienteNombre}? Se borrarán sus pagos y embargos asociados.`,
+    icon: 'warning', showCancelButton: true, confirmButtonColor: '#DC2626'
+  }).then(res => {
+    if (res.isConfirmed) {
+      S.prestamos = S.prestamos.filter(p => p.id !== pid);
+      S.pagos     = S.pagos.filter(pg => pg.prestamoId !== pid);
+      S.embargos  = S.embargos.filter(e => e.prestamoId !== pid);
+      audit('credito', `Crédito #${pid} ELIMINADO (${loan.clienteNombre} - $${fmt(loan.monto)})`, 'sistema');
+      save(); upd();
+      Swal.fire('Eliminado', 'El crédito fue eliminado', 'success');
+    }
+  });
+};
+
+window.editLoan = function(pid) {
+  const p = S.prestamos.find(x => x.id === pid); if (!p) return;
+  const hasPayments = S.pagos.some(pg => pg.prestamoId === pid);
+  id('edit-pid').value    = pid;
+  id('edit-monto').value  = p.monto;
+  id('edit-int').value    = p.interes;
+  id('edit-frec').value   = p.frecuencia;
+  id('edit-plazo').value  = p.plazoMeses || (p.numCuotas ? (p.numCuotas / (p.frecuencia==='quincenal'?2:p.frecuencia==='mensual'?1:p.frecuencia==='semanal'?4:30)) : 0);
+  id('edit-abono').value  = p.abonoCapital || 0;
+  id('edit-warning').style.display = hasPayments ? 'block' : 'none';
+  openM('m-editprestamo');
+};
+
+function saveEditLoan() {
+  const pid = +id('edit-pid').value;
+  const p = S.prestamos.find(x => x.id === pid); if (!p) return;
+  const newMonto = +id('edit-monto').value;
+  const newInt   = +id('edit-int').value;
+  const newFrec  = id('edit-frec').value;
+  const newPlazo = +id('edit-plazo').value;
+  const newAbono = +id('edit-abono').value;
+  if (newMonto <= 0) return Swal.fire('Error', 'Monto inválido', 'error');
+  const oldMonto=p.monto, oldInt=p.interes, oldFrec=p.frecuencia;
+  p.monto=newMonto; p.interes=newInt; p.frecuencia=newFrec; p.abonoCapital=newAbono;
+  if (p.tipo === 'amortizable') {
+    const fcMeses = newFrec==='diario'?30:newFrec==='semanal'?4:newFrec==='quincenal'?2:1;
+    p.plazoMeses = newPlazo;
+    p.numCuotas  = Math.round(newPlazo * fcMeses);
+    const pagadas = (p.cuotas||[]).filter(c=>c.estado==='pagado');
+    const pagadasCapital = pagadas.reduce((a,c)=>a+(c.capital||0),0);
+    p.saldo = Math.max(0, p.monto - pagadasCapital);
+    genCuotas(p);
+    p.cuotas.forEach(nc=>{ if(nc.numero<=pagadas.length) nc.estado='pagado'; });
+    const pend = p.cuotas.filter(c=>c.estado==='pendiente');
+    p.proximoPago = pend.length ? pend[0].fechaVence : null;
+  } else {
+    const fp=new Date(p.fechaInicio+'T12:00:00');
+    if(newFrec==='diario')         fp.setDate(fp.getDate()+1);
+    else if(newFrec==='semanal')   fp.setDate(fp.getDate()+7);
+    else if(newFrec==='quincenal') fp.setDate(fp.getDate()+15);
+    else                           fp.setMonth(fp.getMonth()+1);
+    p.proximoPago=fp.toISOString().split('T')[0];
+  }
+  audit('credito',`Crédito #${pid} EDITADO: $${fmt(oldMonto)}→$${fmt(newMonto)}, Int ${oldInt}%→${newInt}%, Frec ${oldFrec}→${newFrec}`,'config');
+  save(); upd(); closeM('m-editprestamo');
+  Swal.fire('Actualizado','Los cambios se aplicaron','success');
+}
+
+window.addDisbursement = function(pid) {
+  const p = S.prestamos.find(x => x.id === pid); if (!p) return;
+  id('des-cred-info').innerHTML = `<div class="alert al-b"><i class="fas fa-info-circle"></i> Cliente: ${p.clienteNombre} | Saldo actual: $${fmt(p.saldo)}</div>`;
+  id('des-monto').value=''; id('des-concepto').value=''; id('des-fecha').value=hoy();
+  window._disbursePid = pid;
+  openM('m-desembolso');
+};
+
+function confirmDisbursement() {
+  const pid = window._disbursePid;
+  const p = S.prestamos.find(x => x.id === pid); if (!p) return;
+  let extra = +id('des-monto').value;
+  if (isNaN(extra)||extra<=0) return Swal.fire('Error','Monto válido requerido','error');
+  extra = roundM(extra);
+  const concepto = id('des-concepto').value.trim() || 'Desembolso adicional';
+  const fechaDes = id('des-fecha').value || hoy();
+  if (!p.extraDisbursements) p.extraDisbursements=[];
+  p.extraDisbursements.push({ fecha:fechaDes, monto:extra, concepto, saldoAnterior:p.saldo, saldoNuevo:p.saldo+extra });
+  p.monto+=extra; p.saldo+=extra;
+  if (p.tipo==='amortizable'&&p.cuotas) {
+    const pendientes=p.cuotas.filter(c=>c.estado==='pendiente').sort((a,b)=>a.numero-b.numero);
+    if (pendientes.length) {
+      const tasa=p.interes/100;
+      if (p.frecuencia==='quincenal') {
+        let saldoTemp=p.saldo;
+        for (let i=0;i<pendientes.length;i++) {
+          const esSegunda=(pendientes[i].numero%2===0);
+          const intQ=roundM(saldoTemp*tasa/2);
+          const ab=esSegunda&&p.abonoCapital>0?roundM(Math.min(p.abonoCapital,saldoTemp)):0;
+          pendientes[i].interes=intQ; pendientes[i].capital=ab; pendientes[i].total=intQ+ab;
+          saldoTemp=Math.max(0,saldoTemp-ab);
+        }
+      } else {
+        const fcMeses=p.frecuencia==='diario'?30:p.frecuencia==='semanal'?4:p.frecuencia==='quincenal'?2:1;
+        const mesesRest=pendientes.length/fcMeses;
+        const intTotal=p.saldo*tasa*mesesRest;
+        const cuotaEx=(p.saldo+intTotal)/pendientes.length;
+        const capCuota=p.saldo/pendientes.length;
+        const intCuota=intTotal/pendientes.length;
+        for (const c of pendientes) { c.capital=capCuota; c.interes=intCuota; c.total=cuotaEx; }
+      }
+    }
+  }
+  audit('credito',`Sobre crédito $${fmt(extra)} a #${pid} (${concepto}) - Nuevo saldo $${fmt(p.saldo)}`,'credito');
+  save(); upd(); closeM('m-desembolso');
+  Swal.fire({icon:'success',title:'Sobre crédito agregado',text:`Nuevo saldo: $${fmt(p.saldo)}`});
+}
+
+function setupEvents() {
+  document.querySelectorAll('.mclose,[data-m]').forEach(b => b.addEventListener('click', () => closeM(b.dataset.m||b.closest('.modal')?.id)));
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e=>{ if(e.target===m) closeM(m.id); }));
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
+
+  id('btn-save-editpay')?.addEventListener('click', saveEditPayment);
+  id('btn-save-editcuota')?.addEventListener('click', saveEditCuota);
+  id('btn-sv-editpre')?.addEventListener('click', saveEditLoan);
+  id('btn-conf-des')?.addEventListener('click', confirmDisbursement);
+  id('btn-excel')?.addEventListener('click', exportToExcel);
+  id('btn-import-excel')?.addEventListener('click', ()=>id('file-excel').click());
+  id('btn-import-json')?.addEventListener('click',  ()=>id('file-json').click());
+  id('file-excel')?.addEventListener('change', e=>{ if(e.target.files[0]) importExcel(e.target.files[0]); });
+  id('file-json')?.addEventListener('change',  e=>{ if(e.target.files[0]) importJSON(e.target.files[0]); });
+
+  document.querySelectorAll('.tabs').forEach(tabsContainer => {
+    tabsContainer.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        tabsContainer.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        this.classList.add('active');
+        const modulo=tabsContainer.closest('.module')||tabsContainer.parentElement;
+        modulo.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+        const panel=id(this.dataset.tab);
+        if (panel) panel.classList.add('active');
+      });
+    });
+  });
+
+  document.querySelectorAll('.sb-nav a').forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));
+    const modId='mod-'+a.dataset.mod;
+    id(modId)?.classList.add('active');
+    document.querySelectorAll('.sb-nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    id('pg-title').textContent=a.textContent.trim();
+    if(window.innerWidth<=1024){ id('sidebar').classList.remove('open'); id('overlay').classList.remove('open'); }
+  }));
+
+  id('menu-tog')?.addEventListener('click', ()=>{ id('sidebar').classList.toggle('open'); id('overlay').classList.toggle('open'); });
+  id('overlay')?.addEventListener('click', ()=>{ id('sidebar').classList.remove('open'); id('overlay').classList.remove('open'); });
+
+  id('login-form')?.addEventListener('submit', e=>{
+    e.preventDefault();
+    if(V('u-user')===S.creds.user && V('u-pass')===S.creds.pass){
+      id('login-wrap').style.display='none'; id('app').style.display='block';
+      upd();
+      Swal.fire({icon:'success',title:'¡Bienvenida, Rosa!',timer:1200,showConfirmButton:false});
+      if(!S.cfg.capital) setTimeout(()=>{ id('cap-val').value=''; openM('m-capital'); },800);
+    } else Swal.fire('Error','Credenciales incorrectas','error');
+  });
+  id('btn-logout')?.addEventListener('click', ()=>{ id('app').style.display='none'; id('login-wrap').style.display='flex'; });
+
+  id('btn-capital')?.addEventListener('click', ()=>{ id('cap-val').value=S.cfg.capital||''; openM('m-capital'); });
+  id('btn-sv-cap')?.addEventListener('click', ()=>{
+    const v=+id('cap-val').value;
+    if(isNaN(v)||v<0) return;
+    S.cfg.capital=v; save(); renderDash(); closeM('m-capital');
+    Swal.fire({icon:'success',title:'Capital guardado',timer:1200,showConfirmButton:false});
+  });
+
+  id('btn-add-cli')?.addEventListener('click', ()=>{ id('m-cli-title').textContent='Nuevo Cliente'; id('cli-id').value=''; id('f-cliente').reset(); openM('m-cliente'); });
+  id('btn-sv-cli')?.addEventListener('click', saveCli);
+  id('src-cli')?.addEventListener('input', renderClientes);
+  id('flt-cli')?.addEventListener('change', renderClientes);
+  id('btn-export-cli')?.addEventListener('click', ()=>pdfCli(null));
+
+  id('btn-cli-rap')?.addEventListener('click', ()=>{ id('cr-nom').value=''; id('cr-ced').value=''; id('cr-tel').value=''; openM('m-cli-rap'); });
+  id('btn-sv-cr')?.addEventListener('click', ()=>saveCR(n=>{
+    id('pre-cli-src').value=`${n.nombre} (${n.cedula})`;
+    id('pre-cli-id').value=n.id;
+    id('pre-cli-info').textContent=`📞 ${n.telefono}`;
+  }));
+
+  const pcs=id('pre-cli-src');
+  if(pcs){
+    pcs.addEventListener('input', function(){
+      const opt=Array.from(document.querySelectorAll('#dl-clis option')).find(o=>o.value===this.value);
+      if(opt){
+        const c=S.clientes.find(x=>x.id===+opt.dataset.id);
+        id('pre-cli-id').value=c?.id||'';
+        id('pre-cli-info').textContent=c?`📞 ${c.telefono}${c.direccion?' | 📍'+c.direccion:''}`:'';
+      }else{ id('pre-cli-id').value=''; id('pre-cli-info').textContent=''; }
+    });
+    pcs.addEventListener('change', function(){
+      const c=S.clientes.find(x=>`${x.nombre} (${x.cedula})`===this.value);
+      if(c){ id('pre-cli-id').value=c.id; id('pre-cli-info').textContent=`📞 ${c.telefono}`; }
+    });
+  }
+
+  const calcNC=()=>{
+    const m=+V('pre-plazo')||0, f=V('pre-frec');
+    const fc=f==='diario'?30:f==='semanal'?4:f==='quincenal'?2:1;
+    id('pre-ncuotas').value=Math.round(m*fc);
+    calcResumen();
+  };
+  id('pre-tipo')?.addEventListener('change', ()=>{ id('div-amort').style.display=V('pre-tipo')==='amortizable'?'block':'none'; calcNC(); });
+  id('pre-frec')?.addEventListener('change', calcNC);
+  id('pre-plazo')?.addEventListener('input', calcNC);
+  id('pre-ncuotas')?.addEventListener('input', calcResumen);
+  id('pre-monto')?.addEventListener('input', calcResumen);
+  id('pre-monto')?.addEventListener('change', calcResumen);
+  id('pre-int')?.addEventListener('input', calcResumen);
+  id('pre-int')?.addEventListener('change', calcResumen);
+  id('pre-abono')?.addEventListener('input', calcResumen);
+  id('pre-abono')?.addEventListener('change', calcResumen);
+  id('pre-tiene-abono')?.addEventListener('change', function(){ id('abono-detail').classList.toggle('show',this.checked); calcResumen(); });
+
+  document.querySelectorAll('.gar-ck').forEach(cb=>cb.addEventListener('change', function(){ id('gd-'+this.value)?.classList.toggle('show',this.checked); }));
+
+  id('btn-add-pre')?.addEventListener('click', abrirNuevoPre);
+  id('btn-sv-pre')?.addEventListener('click', savePre);
+
+  id('btn-simular')?.addEventListener('click', ()=>{
+    Swal.fire({
+      title:'Simulador Quincenal', width:520,
+      html:`<div style="text-align:left;padding:4px">
+        ${[['sim-m','Monto ($)','5000000','number'],['sim-i','Interés mensual (%)','10','number'],['sim-a','Abono capital 2ª quincena ($)','0','number'],['sim-ms','Meses','1','number']].map(([sid,lbl,ph,t])=>`<div style="margin-bottom:10px"><label style="font-weight:600;font-size:.88rem;display:block;margin-bottom:5px">${lbl}</label><input type="${t}" id="${sid}" value="${ph}" class="swal2-input" style="margin:0"></div>`).join('')}
+        <div id="sim-res" style="background:#f0edf8;padding:12px;border-radius:8px;margin-top:10px;display:none;font-size:.86rem"></div>
+      </div>`,
+      showCancelButton:true, cancelButtonText:'Cerrar', confirmButtonText:'Calcular',
+      didOpen:()=>{
+        document.querySelector('.swal2-confirm').addEventListener('click',(e)=>{
+          e.stopPropagation();
+          const mo=+document.getElementById('sim-m').value||0, ti=+document.getElementById('sim-i').value||0,
+                ab=+document.getElementById('sim-a').value||0, ms=+document.getElementById('sim-ms').value||1;
+          if(!mo||!ti) return;
+          let saldo=mo, totInt=0, rows='', tasa=ti/100;
+          for(let m=1;m<=ms;m++){
+            const intQ=roundM(saldo*tasa/2), ab2=roundM(Math.min(ab,saldo));
+            const q2=intQ+ab2; totInt+=intQ*2;
+            rows+=`<tr style="font-size:.8rem"><td style="padding:3px 7px">${m}</td><td style="padding:3px 7px;font-family:monospace">$${fmt(intQ)}</td><td style="padding:3px 7px;font-family:monospace">$${fmt(q2)}</td><td style="padding:3px 7px;font-family:monospace;color:#059669">$${fmt(ab2)}</td><td style="padding:3px 7px;font-family:monospace;color:var(--p)">$${fmt(Math.max(0,saldo-ab2))}</td></tr>`;
+            saldo=Math.max(0,saldo-ab2); if(saldo<=0) break;
+          }
+          const res=document.getElementById('sim-res'); if(!res) return;
+          res.style.display='block';
+          res.innerHTML=`<div style="font-weight:700;color:var(--p);margin-bottom:8px">Simulación — ${ms} mes(es)</div>
+            <table style="width:100%;border-collapse:collapse"><thead><tr style="background:rgba(108,63,197,.1);font-size:.74rem;text-transform:uppercase"><th style="padding:5px 7px">Mes</th><th style="padding:5px 7px">1ª Quin.</th><th style="padding:5px 7px">2ª Quin.</th><th style="padding:5px 7px">Abono</th><th style="padding:5px 7px">Saldo</th></tr></thead><tbody>${rows}</tbody></table>
+            <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(108,63,197,.2)"><b>Total intereses:</b> $${fmt(roundM(totInt))} &nbsp;|&nbsp; <b>Total a pagar:</b> $${fmt(roundM(mo+totInt))}</div>`;
+        });
+      },
+      preConfirm:()=>false
+    });
+  });
+
+  id('btn-add-pago')?.addEventListener('click', ()=>{
+    const act=S.prestamos.filter(p=>p.estado!=='pagado');
+    if(!act.length) return Swal.fire('Info','Sin créditos activos','info');
+    Swal.fire({ title:'Registrar Pago', input:'select',
+      inputOptions:Object.fromEntries(act.map(p=>[p.id,`${p.clienteNombre} — #${p.id} — $${fmt(p.saldo)}`])),
+      inputPlaceholder:'Seleccione...', showCancelButton:true, confirmButtonText:'Continuar'
+    }).then(r=>{ if(r.isConfirmed&&r.value) abrirPago(+r.value); });
+  });
+  id('btn-conf-pago')?.addEventListener('click', confPago);
+
+  id('btn-add-emb')?.addEventListener('click', ()=>{
+    id('emb-id').value=''; id('m-emb-title').textContent='Nuevo Proceso'; id('f-embargo').reset();
+    id('emb-hist-wrap').style.display='none'; id('emb-fecha').value=hoy();
+    id('emb-cli-src').value=''; id('emb-cli-id').value='';
+    id('emb-pre').innerHTML='<option value="">Primero seleccione cliente</option>';
+    openM('m-embargo');
+  });
+  id('btn-sv-emb')?.addEventListener('click', saveEmb);
+
+  const embSrc=id('emb-cli-src');
+  if(embSrc){
+    const embBuscar=function(){
+      const val=this.value;
+      const c=S.clientes.find(x=>`${x.nombre} (${x.cedula})`===val);
+      if(c){
+        id('emb-cli-id').value=c.id;
+        const sel=id('emb-pre');
+        sel.innerHTML=S.prestamos.filter(p=>p.clienteId===c.id).map(p=>`<option value="${p.id}">#${p.id} — $${fmt(p.monto)}</option>`).join('');
+      }
+    };
+    embSrc.addEventListener('input',embBuscar);
+    embSrc.addEventListener('change',embBuscar);
+  }
+
+  id('btn-gen-rep')?.addEventListener('click', ()=>{
+    const de=V('rep-desde'), ha=V('rep-hasta'), ti=V('rep-tipo'), cont=id('rep-resultado');
+    if(ti==='cobros'){
+      const pf=S.pagos.filter(p=>(!de||p.fechaPago>=de)&&(!ha||p.fechaPago<=ha));
+      const tot=pf.reduce((a,p)=>a+p.monto,0), ti2=pf.reduce((a,p)=>a+(p.intereses||0),0), cap=pf.reduce((a,p)=>a+(p.capital||0),0);
+      cont.innerHTML=`<div class="card"><div class="card-hdr"><span class="card-title">Reporte de Cobros</span></div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+          <div class="stat"><div><div class="stat-lbl">Total Cobrado</div><div class="stat-val" style="font-size:1.1rem">$${fmt(tot)}</div></div></div>
+          <div class="stat"><div><div class="stat-lbl">Intereses</div><div class="stat-val" style="font-size:1.1rem">$${fmt(ti2)}</div></div></div>
+          <div class="stat"><div><div class="stat-lbl">Capital</div><div class="stat-val" style="font-size:1.1rem">$${fmt(cap)}</div></div></div>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Crédito</th><th>Monto</th><th>Capital</th><th>Intereses</th><th>Método</th></tr></thead>
+        <tbody>${pf.map(p=>`<tr><td>${fmtF(p.fechaPago)}</td><td>${p.clienteNombre}</td><td>#${p.prestamoId}</td><td class="mono">$${fmt(p.monto)}</td><td class="mono text-g">$${fmt(p.capital||0)}</td><td class="mono text-w">$${fmt(p.intereses||0)}</td><td>${p.metodo||'—'}</td>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">Sin resultados</td>'}</tbody></table></div></div>`;
+    }else if(ti==='mora'){
+      const mor=S.prestamos.filter(p=>p.estado==='moroso');
+      cont.innerHTML=`<div class="card"><div class="card-hdr"><span class="card-title">Cartera en Mora</span></div><div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>#Crédito</th><th>Saldo</th><th>Días Mora</th><th>Garantías</th></tr></thead><tbody>${mor.map(p=>`<tr><td>${p.clienteNombre}</td><td>#${p.id}</td><td class="mono">$${fmt(p.saldo)}</td><td><span class="badge bg-r">${p.diasMora||0}d</span></td><td>${(p.garantias||[]).map(g=>`<span class="gb gb-${g}">${g}</span>`).join('')}</td>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px">Sin mora</td>'}</tbody></table></div></div>`;
+    }else if(ti==='cuotas'){
+      let html='<div class="card"><div class="card-hdr"><span class="card-title">Todas las cuotas</span></div><div class="tbl-wrap"><tr><thead><tr><th>Crédito</th><th>Cliente</th><th>Cuota</th><th>Vence</th><th>Capital</th><th>Interés</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
+      S.prestamos.forEach(p=>{
+        if(p.cuotas && p.cuotas.length){
+          p.cuotas.forEach(c=>{
+            html+=`<tr>
+              <td>#${p.id}</td><td>${p.clienteNombre}</td><td>${c.numero}</td><td>${fmtF(c.fechaVence)}</td>
+              <td class="mono">$${fmt(c.capital)}</td><td class="mono">$${fmt(c.interes)}</td><td class="mono fw7">$${fmt(c.total)}</td>
+              <td><span class="badge ${c.estado==='pagado'?'bg-g':'bg-b'}">${c.estado}</span></td>
+              <td><button class="btn btn-warning btn-xs" onclick="editCuota(${p.id},${c.numero})">Editar</button></td>
+            </tr>`;
+          });
+        }
+      });
+      html+='</tbody></table></div></div>';
+      cont.innerHTML=html;
+    }else if(ti==='intereses'){
+      const pendientes=S.prestamos.filter(p=>(p.interesesPendientes||0)>0 && p.estado!=='pagado');
+      cont.innerHTML=`<div class="card"><div class="card-hdr"><span class="card-title">Intereses Pendientes por Crédito</span></div><div class="tbl-wrap"><table><thead><tr><th>Crédito</th><th>Cliente</th><th>Int. Pendiente</th><th>Saldo Capital</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${pendientes.map(p=>`<tr><td>#${p.id}</td><td>${p.clienteNombre}</td><td class="mono text-w">$${fmt(p.interesesPendientes)}</td><td class="mono">$${fmt(p.saldo)}</td><td><span class="badge ${p.estado==='moroso'?'bg-r':'bg-g'}">${p.estado}</span></td><td><button class="btn btn-primary btn-xs" onclick="abrirPago(${p.id})">Cobrar</button></td>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px">No hay intereses pendientes</td>'}</tbody></table></div></div>`;
+    }else{
+      const act=S.prestamos.filter(p=>p.estado!=='pagado');
+      const totalIntPend=act.reduce((a,p)=>a+(p.interesesPendientes||0),0);
+      cont.innerHTML=`<div class="card"><div class="card-hdr"><span class="card-title">Reporte General</span></div><div class="stats-grid" style="grid-template-columns:repeat(auto-fill,minmax(155px,1fr))">
+        ${[['Créditos Activos',act.length],['Total Prestado','$'+fmt(act.reduce((a,p)=>a+p.monto,0))],['Saldo Total','$'+fmt(act.reduce((a,p)=>a+p.saldo,0))],['Total Cobrado','$'+fmt(S.pagos.filter(p=>p.estado==='pagado').reduce((a,p)=>a+p.monto,0))],['Intereses Pendientes','$'+fmt(totalIntPend)],['Clientes',S.clientes.length],['En Mora',S.prestamos.filter(p=>p.estado==='moroso').length]].map(([l,v])=>`<div class="stat"><div><div class="stat-lbl">${l}</div><div class="stat-val" style="font-size:1.1rem">${v}</div></div></div>`).join('')}</div></div>`;
+    }
+  });
+  id('btn-rep-pdf')?.addEventListener('click', ()=>Swal.fire('Info','Filtre y genere un reporte, luego exporte','info'));
+
+  id('btn-clr-audit')?.addEventListener('click', ()=>Swal.fire({title:'¿Limpiar auditoría?',showCancelButton:true}).then(r=>{ if(r.isConfirmed){ S.auditoria=[]; save(); renderAudit(); } }));
+  id('btn-refresh')?.addEventListener('click', upd);
+
+  id('btn-save-cfg')?.addEventListener('click', ()=>{
+    S.cfg.capital=+V('cfg-cap')||0; S.cfg.interes=+V('cfg-int')||10;
+    S.cfg.gracia=+V('cfg-gracia')||5; S.cfg.minimo=+V('cfg-min')||0;
+    S.cfg.moratoria=+V('cfg-mora')||3; S.cfg.frec=V('cfg-frec');
+    audit('config','Configuración actualizada','config'); save(); upd();
+    Swal.fire({icon:'success',title:'Guardado',timer:1200,showConfirmButton:false});
+  });
+  id('btn-ch-pass')?.addEventListener('click', ()=>{
+    const p1=V('cfg-p1'), p2=V('cfg-p2');
+    if(!p1) return Swal.fire('Error','Ingrese contraseña','error');
+    if(p1!==p2) return Swal.fire('Error','Las contraseñas no coinciden','error');
+    S.creds.pass=p1; save();
+    Swal.fire({icon:'success',title:'Contraseña cambiada',timer:1200,showConfirmButton:false});
+  });
+  id('btn-reiniciar')?.addEventListener('click', ()=>openM('m-reiniciar'));
+  id('r-confirm')?.addEventListener('input', function(){ id('btn-do-reiniciar').disabled=this.value!=='REINICIAR'; });
+  id('btn-do-reiniciar')?.addEventListener('click', ()=>{
+    if(V('r-confirm')!=='REINICIAR') return;
+    if(id('r-backup').checked){
+      const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+      Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`backup-${hoy()}.json`}).click();
+    }
+    S={creds:{user:'admi',pass:'12345'},cfg:{capital:0,interes:10,gracia:5,minimo:50000,moratoria:3,frec:'quincenal'},clientes:[],prestamos:[],pagos:[],embargos:[],auditoria:[],ids:{c:1,p:1,pg:1,e:1}};
+    audit('sistema','Sistema reiniciado','sistema'); save(); upd(); closeM('m-reiniciar');
+    Swal.fire({icon:'warning',title:'Sistema reiniciado',timer:1500,showConfirmButton:false});
+  });
+
+  const updFecha=()=>{ id('hdr-date').textContent=new Date().toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); };
+  updFecha(); setInterval(updFecha,60000);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  load();
+  setupEvents();
+  const capInput=document.getElementById('edit-cuota-cap');
+  const intInput=document.getElementById('edit-cuota-int');
+  const totalInput=document.getElementById('edit-cuota-total');
+  if(capInput && intInput && totalInput){
+    const recalc=()=>{ totalInput.value=(+capInput.value||0)+(+intInput.value||0); };
+    capInput.addEventListener('input',recalc);
+    intInput.addEventListener('input',recalc);
+  }
+  updDL();
+});
+</script>
+</body>
+</html>
